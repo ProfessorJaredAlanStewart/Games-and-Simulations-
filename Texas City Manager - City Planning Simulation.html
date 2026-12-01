@@ -264,7 +264,7 @@ button.big{min-height:56px;font-size:20.5px;width:100%}
 .introin{position:relative;display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:24px;align-items:center;max-width:1720px;width:100%;margin:0 auto;padding:max(3vh,20px) max(3vw,16px)}
 .introfull .whybox{background:color-mix(in srgb,var(--bg) 94%,transparent);border-radius:14px;padding:clamp(18px,2.4vw,32px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .introfull .whybox h1{font-size:clamp(30px,3.6vw,46px)}
-.signcol{align-self:end;justify-self:center;display:grid;justify-items:center;gap:0;width:100%}
+.signcol{align-self:end;justify-self:end;display:grid;justify-items:center;gap:0;width:100%}
 .introfull .signwrap{position:static;width:min(100%,520px);transform:none}
 .introfull .signwrap:hover{transform:scale(1.03) rotate(-.6deg)}
 .introfull .signhint{position:static;order:-1;margin:0 0 10px;font-size:20.5px}
@@ -338,6 +338,10 @@ button.big{min-height:56px;font-size:20.5px;width:100%}
 .inbtn{display:flex;flex-wrap:wrap;gap:10px}
 .top .inprog button.pri,.top>.wrap>p>button.pri{background:#f2c230;color:#14181f;border-color:#f2c230}
 #choose{scroll-margin-top:16px}
+.signwrap .s1{font-size:34px}.signwrap .s2{font-size:60px}
+.signwrap .s3{font-size:8.5px;font-weight:800;fill:#3b2a17;letter-spacing:.02em}
+.introfull .signwrap{width:min(100%,640px)}
+@media(max-width:900px){.introfull .signwrap{width:min(96%,440px)}}
 .hublink{color:inherit;font-weight:700}
 </style>
 </head>
@@ -998,26 +1002,37 @@ addEventListener('scroll',hideTip,{passive:true});
 /* ---------- Welcome screen ---------- */
 let primerOK=false;
 const passed=()=>primerOK||!!primerDone();
-const SIGN=`<svg viewBox="0 0 320 330" aria-hidden="true"><defs>
+const SIGN=()=>{let r=97;const R=()=>(r=r*16807%2147483647)/2147483647;
+ const pad=(cx,cy,rx,ry,rot,fl)=>{let d=`<g transform="translate(${cx} ${cy}) rotate(${rot})"><ellipse rx="${rx}" ry="${ry}" fill="url(#sg-pad)" stroke="#2f5220" stroke-width="1.2"/><ellipse cx="${-rx*.3}" cy="${-ry*.25}" rx="${rx*.45}" ry="${ry*.6}" fill="#9cc56a" opacity=".28"/>`;
+  for(let i=0;i<9;i++){const a=R()*6.28,q=Math.sqrt(R())*.8;d+=`<circle cx="${(Math.cos(a)*rx*q).toFixed(1)}" cy="${(Math.sin(a)*ry*q).toFixed(1)}" r="1.1" fill="#f1e9c6"/>`}
+  if(fl===1)d+=`<g transform="translate(0 ${-ry})"><circle r="6.5" fill="#f2c230"/><circle r="2.6" fill="#d9831f"/></g>`;if(fl===2)d+=`<ellipse cx="${rx*.4}" cy="${-ry*.95}" rx="4.5" ry="6.5" fill="#b3246b"/>`;return d+'</g>'};
+ const ma=(PIGPIC['Ma Ferguson'].match(/src="([^"]+)"/)||[])[1];
+ return`<svg viewBox="-95 -128 510 466" aria-hidden="true"><defs>
 <linearGradient id="sg-post" x1="0" x2="1"><stop offset="0" stop-color="#6f777f"/><stop offset=".35" stop-color="#c9d0d6"/><stop offset=".6" stop-color="#9aa2aa"/><stop offset="1" stop-color="#5d646b"/></linearGradient>
 <linearGradient id="sg-face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a7a5c"/><stop offset=".5" stop-color="#006a4e"/><stop offset="1" stop-color="#00573f"/></linearGradient>
 <linearGradient id="sg-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".3" stop-color="#fff" stop-opacity=".04"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="sg-pad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fae4e"/><stop offset="1" stop-color="#3f6b2c"/></linearGradient>
 <pattern id="sg-dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".55" fill="#fff" opacity=".1"/><circle cx="3" cy="3" r=".55" fill="#000" opacity=".08"/></pattern>
 <filter id="sg-shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="3" dy="5" stdDeviation="4" flood-opacity=".35"/></filter></defs>
-<ellipse cx="160" cy="324" rx="120" ry="5" fill="#000" opacity=".22"/>
-<g><rect x="82" y="30" width="13" height="294" fill="url(#sg-post)"/><rect x="225" y="30" width="13" height="294" fill="url(#sg-post)"/>${[0,1,2,3,4,5].map(i=>`<circle cx="88.5" cy="${222+i*17}" r="2.2" fill="#3d4349"/><circle cx="231.5" cy="${222+i*17}" r="2.2" fill="#3d4349"/>`).join('')}</g>
+<ellipse cx="160" cy="326" rx="235" ry="9" fill="#000" opacity=".25"/>
+<g><rect x="82" y="30" width="13" height="296" fill="url(#sg-post)"/><rect x="225" y="30" width="13" height="296" fill="url(#sg-post)"/>${[0,1,2,3,4,5].map(i=>`<circle cx="88.5" cy="${222+i*17}" r="2.2" fill="#3d4349"/><circle cx="231.5" cy="${222+i*17}" r="2.2" fill="#3d4349"/>`).join('')}</g>
 <g filter="url(#sg-shadow)"><rect x="6" y="8" width="308" height="200" rx="16" fill="#e9ecef"/><rect x="8" y="10" width="304" height="196" rx="14" fill="url(#sg-face)"/><rect x="8" y="10" width="304" height="196" rx="14" fill="url(#sg-dots)"/>
 <rect x="17" y="19" width="286" height="178" rx="9" fill="none" stroke="#fff" stroke-width="5"/>
-<text x="160" y="62" class="s1">ENTER</text><text x="160" y="122" class="s2">City Limits</text><text x="160" y="170" class="s1">AND PLAY</text>
+<text x="160" y="82" class="s1" textLength="124" lengthAdjust="spacingAndGlyphs">ENTER</text><text x="160" y="152" class="s2" textLength="252" lengthAdjust="spacingAndGlyphs">City Limits</text>
 <rect x="8" y="10" width="304" height="196" rx="14" fill="url(#sg-sheen)"/>
-${[[88.5,40],[231.5,40],[88.5,178],[231.5,178]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.2" fill="#b9c0c7" stroke="#5d646b"/><path d="M${x-2.4} ${y}h4.8" stroke="#5d646b" stroke-width="1.2"/>`).join('')}</g></svg>`;
+${[[88.5,36],[231.5,36],[88.5,182],[231.5,182]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.2" fill="#b9c0c7" stroke="#5d646b"/><path d="M${x-2.4} ${y}h4.8" stroke="#5d646b" stroke-width="1.2"/>`).join('')}</g>
+${ma?`<ellipse cx="243" cy="9" rx="26" ry="3" fill="#000" opacity=".3"/><image href="${ma}" x="196" y="-116" width="88" height="126" preserveAspectRatio="xMidYMax meet"/>`:''}
+<g>${pad(-38,300,26,34,-8,0)}${pad(-66,262,19,26,-32,1)}${pad(-22,250,20,27,14,2)}${pad(-4,304,17,24,28,0)}${pad(-34,214,14,19,6,1)}${pad(24,308,13,18,-14,0)}</g>
+<g>${pad(338,298,28,36,10,0)}${pad(368,256,20,27,30,1)}${pad(322,246,21,28,-12,0)}${pad(300,306,16,22,-26,2)}${pad(336,206,15,20,4,1)}${pad(382,308,14,19,18,0)}</g>
+<g transform="translate(120 268) rotate(-4)"><rect x="34" y="20" width="5" height="40" fill="#6b5237"/><rect x="-6" y="0" width="86" height="30" rx="2" fill="#d9c08a" stroke="#6b5237" stroke-width="1.5"/><text x="37" y="13" class="s3" textLength="74" lengthAdjust="spacingAndGlyphs">HIGHWAY CACTI</text><text x="37" y="25" class="s3" textLength="74" lengthAdjust="spacingAndGlyphs">$5 · PRE-OWNED</text></g></svg>`};
 const SCENE=(()=>{let r=4711;const R=()=>(r=r*16807%2147483647)/2147483647,W=1600,H=900,hz=540,vx=640;
  let tree=`M0 ${hz}`;for(let x=0;x<=W;x+=14)tree+=`L${x} ${hz-6-R()*10-(x>980&&x<1250?10*Math.sin((x-980)/270*Math.PI):0)}`;tree+=`L${W} ${hz}z`;
- let poles='';for(let i=0;i<7;i++){const t=1/(1+i*.75),x=vx-560*t-40,y0=hz+ (H-hz)*t*.72,h=250*t;poles+=`<g stroke="#3b2f24" stroke-width="${(7*t).toFixed(1)}" opacity="${(.55+.45*t).toFixed(2)}"><path d="M${x} ${y0}V${y0-h}M${x-22*t} ${y0-h+14*t}h${44*t}"/></g>`;if(i<6){const t2=1/(1+(i+1)*.75),x2=vx-560*t2-40,y2=hz+(H-hz)*t2*.72-250*t2+14*t2,y1=y0-h+14*t;poles+=`<path d="M${x-20*t} ${y1}Q${(x+x2)/2} ${(y1+y2)/2+26*t} ${x2-20*t2} ${y2}" stroke="#2a2a2a" stroke-width="${(1.2*t+.3).toFixed(1)}" fill="none" opacity=".7"/>`}}
+ let poles='';for(let i=0;i<7;i++){const t=1/(1+i*.75),x=vx-900*t-40,y0=hz+ (H-hz)*t*.72,h=250*t;poles+=`<g stroke="#3b2f24" stroke-width="${(7*t).toFixed(1)}" opacity="${(.55+.45*t).toFixed(2)}"><path d="M${x} ${y0}V${y0-h}M${x-22*t} ${y0-h+14*t}h${44*t}"/></g>`;if(i<6){const t2=1/(1+(i+1)*.75),x2=vx-900*t2-40,y2=hz+(H-hz)*t2*.72-250*t2+14*t2,y1=y0-h+14*t;poles+=`<path d="M${x-20*t} ${y1}Q${(x+x2)/2} ${(y1+y2)/2+26*t} ${x2-20*t2} ${y2}" stroke="#2a2a2a" stroke-width="${(1.2*t+.3).toFixed(1)}" fill="none" opacity=".7"/>`}}
  let fence='';for(let i=0;i<9;i++){const t=1/(1+i*.6),x=vx+620*t+30,y0=hz+(H-hz)*t*.62;fence+=`<path d="M${x} ${y0}v${-62*t}" stroke="#5b4a35" stroke-width="${(6*t).toFixed(1)}"/>`}
  fence+=[.25,.55,.85].map(k=>`<path d="M${vx+650} ${hz+(H-hz)*.62-62*k}L${vx+30+620/(1+8*.6)} ${hz+(H-hz)*.62/(1+8*.6)-62*k/(1+8*.6)}" stroke="#4a4038" stroke-width="1.2" opacity=".8"/>`).join('');
- let grass='';for(let i=0;i<260;i++){const x=R()*W,road=x>250&&x<1280,y=road?0:H-R()*150,hh=18+R()*46,l=(R()-.5)*18;if(!road)grass+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)}q${(l/2).toFixed(0)} ${(-hh/2).toFixed(0)} ${l.toFixed(0)} ${(-hh).toFixed(0)}" stroke="${R()<.5?'#6f6a2c':'#9a8f45'}" stroke-width="${(1.5+R()*2).toFixed(1)}" fill="none"/>`}
- let dash='';for(let i=0;i<9;i++){const a=1/(1+i*.55),b=1/(1+i*.55+.28),ya=hz+(H-hz)*a,yb=hz+(H-hz)*b,xa=vx+(760-vx)*a,xb=vx+(760-vx)*b;dash+=`<path d="M${xa-9*a} ${ya}L${xb-9*b} ${yb}L${xb+9*b} ${yb}L${xa+9*a} ${ya}z" fill="#e3b21c"/>`}
+ let grass='';for(let i=0;i<260;i++){const x=R()*W,road=x>-150&&x<1010,y=road?0:H-R()*150,hh=18+R()*46,l=(R()-.5)*18;if(!road)grass+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)}q${(l/2).toFixed(0)} ${(-hh/2).toFixed(0)} ${l.toFixed(0)} ${(-hh).toFixed(0)}" stroke="${R()<.5?'#6f6a2c':'#9a8f45'}" stroke-width="${(1.5+R()*2).toFixed(1)}" fill="none"/>`}
+ let dash='';for(let i=0;i<9;i++){const a=1/(1+i*.55),b=1/(1+i*.55+.28),ya=hz+(H-hz)*a,yb=hz+(H-hz)*b,xa=vx+(375-vx)*a,xb=vx+(375-vx)*b;dash+=`<path d="M${xa-9*a} ${ya}L${xb-9*b} ${yb}L${xb+9*b} ${yb}L${xa+9*a} ${ya}z" fill="#e3b21c"/>`}
+ let bb='';for(let i=0;i<110;i++){const x=R()*W,y=H-8-R()*R()*190,t=(y-hz)/(H-hz),left=vx-16-(vx-16+150)*t-40,right=vx+16+(900-vx-16)*t+40;if(x>left&&x<right)continue;const k=.45+t*.75,h=34*k;bb+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)}v${(-h*.5).toFixed(0)}" stroke="#4f6b2a" stroke-width="${(2*k).toFixed(1)}"/>`;for(let j=0;j<5;j++)bb+=`<ellipse cx="${x.toFixed(0)}" cy="${(y-h*.5-j*h*.11).toFixed(1)}" rx="${((5.5-j*.9)*k).toFixed(1)}" ry="${(3.2*k).toFixed(1)}" fill="${j===4?'#eef1ff':j%2?'#2f4fb3':'#3d63d1'}"/>`}
  return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
  <linearGradient id="sc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a66ad"/><stop offset=".45" stop-color="#78b2e2"/><stop offset=".85" stop-color="#e9d9b4"/><stop offset="1" stop-color="#f6dfae"/></linearGradient>
  <radialGradient id="sc-sun" cx="1180" cy="${hz-40}" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff7d6" stop-opacity=".95"/><stop offset=".12" stop-color="#ffe9a8" stop-opacity=".7"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
@@ -1028,28 +1043,28 @@ const SCENE=(()=>{let r=4711;const R=()=>(r=r*16807%2147483647)/2147483647,W=160
  <filter id="sc-cloud" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0045 .013" numOctaves="5" seed="11"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.6 -1.35"/><feGaussianBlur stdDeviation="2"/></filter>
  <filter id="sc-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9 .5" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .08  0 0 0 0 .03  0 0 0 .9 -.28"/></filter>
  <filter id="sc-asph" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.2 .35" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .8 -.3"/></filter>
- <clipPath id="sc-rc"><path d="M${vx-16} ${hz}L${vx+16} ${hz}L1290 ${H}L240 ${H}z"/></clipPath>
+ <clipPath id="sc-rc"><path d="M${vx-16} ${hz}L${vx+16} ${hz}L900 ${H}L-150 ${H}z"/></clipPath>
  <radialGradient id="sc-vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient></defs>
  <rect width="${W}" height="${hz+4}" fill="url(#sc-sky)"/><rect width="${W}" height="${hz}" filter="url(#sc-cloud)" mask="url(#sc-cm)" opacity=".9"/><rect width="${W}" height="${hz+4}" fill="url(#sc-sun)"/>
  <path d="${tree}" fill="#6f8496" opacity=".75"/>
  <g fill="#5d7183" opacity=".85"><path d="M392 ${hz-8}v-46h4v46zM412 ${hz-8}v-46h4v46z"/><ellipse cx="404" cy="${hz-60}" rx="20" ry="12"/><rect x="455" y="${hz-44}" width="16" height="38"/><rect x="474" y="${hz-58}" width="13" height="52"/><rect x="490" y="${hz-36}" width="24" height="30"/></g>
  <rect y="${hz}" width="${W}" height="${H-hz}" fill="url(#sc-land)"/><rect y="${hz}" width="${W}" height="${H-hz}" filter="url(#sc-grain)"/>
- <path d="M${vx-22} ${hz}L${vx+22} ${hz}L1400 ${H}L130 ${H}z" fill="#a39a78"/>
- <path d="M${vx-16} ${hz}L${vx+16} ${hz}L1290 ${H}L240 ${H}z" fill="url(#sc-road)"/><rect y="${hz}" width="${W}" height="${H-hz}" filter="url(#sc-asph)" clip-path="url(#sc-rc)"/>
- <path d="M${vx-13} ${hz}L260 ${H}h26L${vx-12} ${hz}zM${vx+13} ${hz}L1270 ${H}h-26L${vx+12} ${hz}z" fill="#e9e7df" opacity=".85"/>${dash}
- <path d="M${vx-4} ${hz}L560 ${H}h70L${vx+1} ${hz}z" fill="#222" opacity=".12"/>
- ${poles}${fence}${grass}<rect width="${W}" height="${H}" fill="url(#sc-vig)"/></svg>`})();
+ <path d="M${vx-22} ${hz}L${vx+22} ${hz}L1010 ${H}L-260 ${H}z" fill="#a39a78"/>
+ <path d="M${vx-16} ${hz}L${vx+16} ${hz}L900 ${H}L-150 ${H}z" fill="url(#sc-road)"/><rect y="${hz}" width="${W}" height="${H-hz}" filter="url(#sc-asph)" clip-path="url(#sc-rc)"/>
+ <path d="M${vx-13} ${hz}L-130 ${H}h26L${vx-12} ${hz}zM${vx+13} ${hz}L880 ${H}h-26L${vx+12} ${hz}z" fill="#e9e7df" opacity=".85"/>${dash}
+ <path d="M${vx-4} ${hz}L200 ${H}h70L${vx+1} ${hz}z" fill="#222" opacity=".12"/>
+ ${poles}${fence}${grass}${bb}<rect width="${W}" height="${H}" fill="url(#sc-vig)"/></svg>`})();
 function renderIntro(){
  if(chartRO){chartRO.disconnect();chartRO=null}
- app.innerHTML=`<section class="introfull">${SCENE}<div class="introin"><div class="whybox"><p class="kick"><a href="./" class="hublink">All games and simulations</a> · Texas Government · Local government unit</p><h1>Welcome to Texas City Manager</h1>
+ app.innerHTML=`<section class="introfull">${innerWidth<900?SCENE.replace('xMidYMax slice','xMaxYMax slice'):SCENE}<div class="introin"><div class="whybox"><p class="kick"><a href="./" class="hublink">All games and simulations</a> · Texas Government · Local government unit</p><h1>Welcome to Texas City Manager</h1>
  <p class="lead">You are about to run a Texas city for 15 years. Here is why the job matters.</p>
  <ul class="why"><li><b>Texas keeps growing.</b> The state adds more people each year than any other, and Fort Worth has passed one million residents. Every new family needs water, a sewer line, a road and a home.</li>
  <li><b>None of it can be built overnight.</b> A water plant takes years to finance and build. A city that waits until the taps run dry is already too late.</li>
  <li><b>The choices are local.</b> Your city council, not Austin or Washington, decides the tax rate, what gets built, and whether a data center gets your water.</li>
  <li><b>Cities compete.</b> Families pick the town with good jobs, safe streets and a house they can afford. Stand still and they pick the town next door.</li></ul>
- <ol class="howto"><li><b>Click the green sign.</b></li><li><b>Read six short ideas</b> and answer one question on each (about 15 minutes).</li><li><b>Choose a city</b> and play.</li></ol>
+ <ol class="howto"><li><b>Click the green sign.</b></li>${passed()?'<li><b>Choose a city,</b> or resume the game you saved.</li>':'<li><b>Read six short ideas</b> and answer one question on each (about 15 minutes).</li><li><b>Choose a city</b> and play.</li>'}</ol>
  <p class="small mute" style="margin:0">Words in <span class="term" tabindex="0" data-g="${GLOSS.length-1}">this color</span> have a definition: point at one, or tap it.</p></div>
- <div class="signcol"><button class="signwrap" data-act="enter" aria-label="Enter City Limits and Play">${SIGN}</button><p class="signhint">Click the sign to begin</p></div></div></section>`;
+ <div class="signcol"><button class="signwrap" data-act="enter" aria-label="Enter City Limits">${SIGN()}</button><p class="signhint">Click the sign to begin</p></div></div></section>`;
  scrollTo(0,0);glossify();}
 
 /* ---------- Briefing (primer) ---------- */
@@ -1396,7 +1411,8 @@ document.addEventListener('click',e=>{
  else if(a==='gonew'){const h=$('choose');if(h){h.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});h.focus({preventScroll:true})}}
  else if(a==='close')closeModal();
  else if(a==='pig')pigBox(+b.dataset.i);
- else if(a==='primer'||a==='enter')renderPrimer();
+ else if(a==='primer')renderPrimer();
+ else if(a==='enter'){passed()?renderStart():renderPrimer();scrollTo(0,0)}
  else if(a==='pq')primerAnswer(+b.dataset.i,+b.dataset.k);
  else if(a==='layer'){mapLayer=b.dataset.l;drawMap(false)}
  else if(a==='info'){infoTab=b.dataset.t;showStep()}
@@ -1431,7 +1447,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Tab'&&!modal.hidden){const f=[...modal.querySelectorAll('button:not([disabled]),input,a[href]')];if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!modal.contains(document.activeElement)){e.preventDefault();a.focus()}}});
 
 window.claude?.hot?.snapshot?.(()=>({S,seed}));
-const boot=d=>{if(d&&d.S&&d.S.done){S=d.S;seed=d.seed||seed;S.over?renderStart():renderGame(false)}else renderStart()};
+const boot=d=>{if(d&&d.S&&d.S.done){S=d.S;seed=d.seed||seed;S.over?renderStart():renderGame(false)}else renderIntro()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 glossify();
 window.TXCM={newGame,startYear,resolveCrisis,finishYear,score,appeal,SCEN,stewTips,get S(){return S},set S(v){S=v},setSeed:v=>{seed=v}};
