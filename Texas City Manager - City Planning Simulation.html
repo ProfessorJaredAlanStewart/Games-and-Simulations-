@@ -313,6 +313,27 @@ button.big{min-height:56px;font-size:20.5px;width:100%}
 #ewhy h3,#vwhy h3{margin:0 0 6px}
 .paper .pcols h3{margin-top:12px}.paper .pcols h3:first-child{margin-top:0}
 .paper .pcols p{margin:0 0 8px}
+.tipnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.tipnav>span{text-align:center;white-space:nowrap}.tipnav>button:only-child{grid-column:1/-1}
+.tipnav button{min-height:44px;font-weight:700}
+.stewbt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tourbtn{width:100%}
+.stewbtn.pulse{animation:stewpulse 1.6s ease-out infinite;border-color:var(--yel)}
+@keyframes stewpulse{0%{box-shadow:0 0 0 0 rgba(242,194,48,.85),0 6px 18px rgba(0,0,0,.3)}70%{box-shadow:0 0 0 18px rgba(242,194,48,0),0 6px 18px rgba(0,0,0,.3)}100%{box-shadow:0 0 0 0 rgba(242,194,48,0),0 6px 18px rgba(0,0,0,.3)}}
+.starthere{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:14;background:#f2c230;color:#14181f;border-radius:10px;padding:8px 14px;display:grid;font-size:16px;line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;animation:bob 1.2s ease-in-out infinite alternate}
+.starthere b{font-size:19px}
+.starthere::after{content:"";position:absolute;right:44px;bottom:-10px;border:10px solid transparent;border-bottom:0;border-top-color:#f2c230}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.firstmove{background:light-dark(#fff6dc,#2c2616);border:2px solid var(--yel);border-radius:8px;padding:12px;font-size:18px}
+.tspot{position:fixed;z-index:30;border-radius:10px;box-shadow:0 0 0 4px #f2c230,0 0 0 9999px rgba(8,14,22,.62);pointer-events:none;transition:all .25s ease}
+.tcard{position:fixed;z-index:31;background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:16px;box-shadow:0 14px 40px rgba(0,0,0,.4);display:grid;gap:10px;max-height:calc(100vh - 24px);overflow:auto}
+.tcard p{margin:0;font-size:17px}
+.tchead{display:flex;gap:10px;align-items:center}.tchead h2{margin:0;font-size:22px}
+.tbar{height:6px;background:var(--panel);border-radius:3px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--yel)}
+.tnav{display:flex;gap:8px;align-items:center}.tnav .pri{margin-left:auto}
+.tskip{border:0;background:none;text-decoration:underline;color:var(--mute);padding-inline:4px}
+.tcard [hidden],.tspot[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.stewbtn.pulse,.starthere{animation:none}.stewbtn.pulse{box-shadow:0 0 0 5px #f2c230}.tspot{transition:none}}
+@media(max-width:600px){.starthere{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.tcard p{font-size:16px}}
 .hublink{color:inherit;font-weight:700}
 </style>
 </head>
@@ -762,16 +783,20 @@ function stewClose(){const d=$('stew');if(d&&!d.hidden){d.hidden=true;const b=$(
 function renderStew(){
  const d=$('stew');if(!d||d.hidden||!S)return;const tips=stewTips(S);let text,label;
  if(stewTopic==='note'&&S.note){text=S.note;label='Pigeon mail'}
- else if(stewTopic==='tip'){const t=tips[stewIdx%tips.length];text=t.t;label=t.p>=8?'Urgent':'Tip '+(stewIdx%tips.length+1)+' of '+tips.length}
+ else if(stewTopic==='tip'){const n=tips.length,i=((stewIdx%n)+n)%n,t=tips[i];text=t.t;label=`Tip ${i+1} of ${n}${t.p>=8?' · urgent':''}`}
  else if(stewTopic==='agenda'){text=S.agendaId?AG_STEW[S.agendaId]||'No opinion on that one. Rare for me.':'Nothing on the agenda this year.';label='This year\'s agenda'}
  else{text=EXPLAIN[stewTopic];label={taxes:'How the tax rate works',bonds:'How bonds work',council:'How the council works',growth:'How growth works'}[stewTopic]}
  const pg=stewTopic==='note'?MA:(stewTopic==='tip'||stewTopic==='agenda')?pigeonFor(stewTopic==='agenda'?'council agenda':text):DEWEY;
  d.innerHTML=`<div class="stewhead"><div class="av">${STEW_SVG}</div><div><b>Ol' Stew</b><br><span class="small mute">Retired Government prof. Pigeons. Cacti. KISS figurines.</span></div><button class="x" data-act="stewclose" aria-label="Close">×</button></div>
  <div class="bubble" aria-live="polite"><span class="small mute">${label}</span><p>${esc(text)}</p><div class="courier"><span class="pg${PIGPIC[pg[0]]?' photo':''}">${PIGPIC[pg[0]]||PIGEON_SVG}</span><span class="small">Delivered by <b>${pg[0]}</b>, who ${pg[1]}.</span></div></div>
- <div class="stewbt"><button data-act="stewtip">${stewTopic==='tip'?'Another tip':'Back to tips'}</button><button data-act="stewtopic" data-t="agenda">This agenda item</button><button data-act="stewtopic" data-t="taxes">Taxes</button><button data-act="stewtopic" data-t="bonds">Bonds</button><button data-act="stewtopic" data-t="council">The council</button><button data-act="stewtopic" data-t="growth">Growth</button></div>
+ ${stewTopic==='tip'?`<div class="tipnav"><button data-act="stewtip" data-d="-1" aria-label="Previous tip">← Previous</button><span class="small mute">${label.split(' · ')[0].replace('Tip ','')}</span><button data-act="stewtip" data-d="1" aria-label="Next tip">Next →</button></div>`:`<div class="tipnav"><button data-act="stewtip" data-d="0">← Back to tips</button></div>`}
+ <div><p class="small" style="margin:0 0 6px"><b>Or ask Ol' Stew to explain:</b></p><div class="stewbt">${[['agenda','This year\'s agenda item'],['taxes','Taxes'],['bonds','Bonds'],['council','The council'],['growth','Growth']].map(([t,n])=>`<button data-act="stewtopic" data-t="${t}" aria-pressed="${stewTopic===t}">${n}</button>`).join('')}</div></div>
+ <button data-act="tour" class="tourbtn">Tour the dashboard again</button>
  <label class="small tog"><input type="checkbox" id="timers" ${timersOn?'checked':''}> Crisis countdown timer</label>
  <p class="small mute" style="margin:0">${STEW_BIO}</p>`;}
-function stewBtn(){const b=$('stewbtn');if(b)b.innerHTML=`<span class="av sm">${STEW_SVG}</span><span>Ask Ol' Stew</span>${unread?'<i class="dot" aria-label="New note"></i>':''}`}
+function stewBtn(){const b=$('stewbtn');if(!b)return;const fresh=S&&!S.toured;b.classList.toggle('pulse',fresh);b.setAttribute('aria-label',fresh?"Start here: Ol' Stew will show you around your city":"Ask Ol' Stew for a hint");
+ b.innerHTML=`<span class="av sm">${STEW_SVG}</span><span>Ask Ol' Stew</span>${unread?'<i class="dot" aria-label="New note"></i>':''}`;
+ let t=$('starthere');if(fresh&&!t){t=document.createElement('div');t.id='starthere';t.className='starthere';t.setAttribute('aria-hidden','true');t.innerHTML='<b>Start here</b><span>Click for a tour of your city</span>';b.after(t)}else if(!fresh&&t)t.remove()}
 function pigeon(note){
  if(!note)return;S.note=note;unread=note;stewBtn();live.textContent="A pigeon brought a new note from Ol' Stew. Open Ask Ol' Stew to read it.";if(RM)return;
  const el=document.createElement('div');el.className='pigeon';el.innerHTML=PIGEON_SVG;document.body.appendChild(el);setTimeout(()=>el.remove(),4200);}
@@ -1154,7 +1179,7 @@ const r1=x=>Math.round(x*10)/10,allocTotal=s=>r1(DEPTS.reduce((a,d)=>a+s.alloc[d
 const sliderMax=(s,d,avail)=>d.id==='save'?Math.max(30,Math.ceil(s.alloc.save)):Math.min(90,Math.max(Math.ceil(need(s,d)/avail*100*2),Math.ceil(s.alloc[d.id]*1.15)));
 function renderBudget(){
  const s=S,isr=isRate(s),mx=Math.max(.05,capRate(s)-isr);
- $('budget').innerHTML=`<div><h3>Step 1: Tax rate and budget</h3><p class="small mute" style="margin:0">Set the operating (M&amp;O) rate. The debt rate is set by your bonds.</p></div>${coach('Leave the tax rate at or below the voter-approval rate this year so you don\'t trigger an election. Then look for any department under 90% of need and move a point or two to it from savings. The total has to be 100%.')}
+ $('budget').innerHTML=`<div><h3>Step 1: Tax rate and budget</h3><p class="small mute" style="margin:0">Set the operating (M&amp;O) rate. The debt rate is set by your bonds.</p></div>${S.toured?'':`<div class="coach"><span class="av sm">${STEW_SVG}</span><p class="small"><b>Not yet:</b> take the dashboard tour first. Click <b>Ask Ol' Stew</b> in the bottom-right corner.</p></div>`}${coach('Leave the tax rate at or below the voter-approval rate this year so you don\'t trigger an election. Then look for any department under 90% of need and move a point or two to it from savings. The total has to be 100%.')}
  <div class="dept"><div class="l"><span>Operating rate</span><b id="mo_v"></b></div><input type="range" id="mo" aria-label="Operating tax rate per $100 of value" min="${Math.max(.05,Math.floor(Math.min(s.plan.mo,nnrOf(s))*60)/100).toFixed(2)}" max="${Math.min(mx,Math.ceil(Math.max(s.plan.mo,varOf(s))*150)/100).toFixed(4)}" step="0.001" value="${s.plan.mo}"><span class="small" id="mo_n"></span></div>
  <div class="small" id="rev"></div>
  <p class="small mute" style="margin:0">The tax slider covers the realistic range around this year's rates. Each budget slider moves in steps of 0.1% and is scaled to that department: the right end is about double what it needs. Use − and + for fine changes.</p>
@@ -1215,6 +1240,57 @@ function drawChart(){
  const last=hs[hs.length-1];
  const bm=s.building.map(b=>{const i=b.done-FY0;return i<=YEARS?`<path d="M${X(i)-6},${m.t+h} l6,-10 l6,10z" fill="var(--grn)"/>`:''}).join('');
  el.innerHTML=`<svg role="img" aria-label="Population and capacity over time">${g}<line x1="${m.l}" x2="${m.l+w}" y1="${Y(c.target)}" y2="${Y(c.target)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 5"/><text x="${m.l+6}" y="${Y(c.target)-8}" font-weight="600">Goal ${fmt(c.target)}</text>${area}${stepL('cap','var(--red)')}${stepL('housing','var(--yel)')}<circle cx="${X(hs.length-1)}" cy="${Y(last.pop)}" r="5" fill="var(--blue)"/><text x="${X(hs.length-1)+10}" y="${Y(last.pop)+5}" font-weight="600">${fmt(last.pop)}</text>${bm}</svg>`;}
+
+/* ---------- Dashboard tour ---------- */
+let tourI=0,tourEls=null;
+function tourSteps(){
+ const s=S,c=SC(),A=appeal(s),rv=s.rivals.slice().sort((a,b)=>b.appeal-a.appeal),w=Object.entries(A.parts).sort((a,b)=>a[1]-b[1])[0];
+ const caps=[['water',s.cap.water],['wastewater',s.cap.sewer],['housing',s.cap.housing],['roads',s.cap.roads]].map(([n,v])=>[n,Math.round(s.pop/v*100)]).sort((a,b)=>b[1]-a[1]);
+ const keys=[...new Set(Object.keys(c.crises).map(k=>CRISES[k].key))].filter(k=>k!=='infra'),low=keys.sort((a,b)=>s.resil[a]-s.resil[b])[0];
+ return[
+ {sel:'#headline',grp:['#headline','#kfig'],t:'Your scoreboard',x:`This row is how you're doing. The goal is ${fmt(c.target)} residents by FY${FY0+YEARS}; you have ${fmt(s.pop)}. Next to it: your share of 25 to 44 year olds (the families every city wants), your two approval meters, your savings, and your tax rate. Words in this color have definitions: point at one.`},
+ {sel:'#kfig',x:`You have two bosses. Residents' approval (${Math.round(s.approval)}%) is the voters: they decide tax and bond elections. Business confidence (${Math.round(s.biz)}%) is employers and builders: they decide whether to invest here. If either one stays under 20% for two years, the council fires you.`},
+ {sel:'#map',pre:()=>{mapLayer='use';drawMap(false)},t:'Your city on a map',x:`This is ${c.name} from above. Yellow is homes, orange is apartments, red is shops and offices, purple is industry, green is parks, and blue blocks are public buildings. The dashed line is the city limits. As people move in, new blocks fill in after each year.`},
+ {sel:'#map',pre:()=>{mapLayer='cap';drawMap(false)},t:'Map layer: service capacity',x:`The buttons above the map switch layers. This one shows room to grow. Light blue land can be served by your water and sewer plants right now. Red blocks are beyond what the plants can handle. The main roads turn green, yellow or red with traffic.`},
+ {sel:'#map',pre:()=>{mapLayer='haz';drawMap(false)},t:'Map layer: hazards',x:`This layer shows what's at risk. Blue is floodplain${'wildfire' in c.crises?' and orange is the wildfire edge':''}. Darker means more damage if a disaster hits. Readiness projects make these colors lighter.`},
+ {sel:'#mapkey',pre:()=>{mapLayer='use';drawMap(false)},t:'The numbered pins',x:`Each number on the map is a key building, listed here with its current numbers: city hall, your water plant, your wastewater plant, fire stations, and anything under construction. A red pin means that facility is over capacity.`},
+ {sel:'#info-cap',pre:()=>{infoTab='cap';showStep()},t:'Capacity: the most important tab',x:`These meters show how full each system is. Right now your fullest is ${caps[0][0]} at ${caps[0][1]}% used. Each meter says how many years until it's full. Water and sewer plants take 3 years to build, so when a meter says 3 years, start building. The chart below shows population climbing toward the capacity lines.`},
+ {sel:'#info-fam',pre:()=>{infoTab='fam';showStep()},t:'Families and your rivals',x:`Families compare you with ${s.rivals.map(r=>r.name).join(' and ')}. Right now ${rv[0].appeal>A.total?`${rv[0].name} is ahead, ${Math.round(rv[0].appeal)} to ${Math.round(A.total)}`:`you lead, ${Math.round(A.total)} to ${Math.round(rv[0].appeal)}`}. The bars below show why. Your weakest is ${PART_NAME[w[0]].toLowerCase()} at ${Math.round(w[1])}: that's the first thing to fix. Rivals improve every year, so standing still means falling behind.`},
+ {sel:'#info-haz',pre:()=>{infoTab='haz';showStep()},t:'Disaster readiness',x:`Your region's likely disasters are listed here. Your lowest readiness is ${low?`${RESIL_NAME[low].toLowerCase()} at ${Math.round(s.resil[low])}`:'shown in red'}. Low readiness means a disaster costs more and drives people away. Cheap projects in Step 2 can raise it.`},
+ {sel:'#info-log',pre:()=>{infoTab='log';showStep()},t:'City record',x:`Every year's results land here, so you can look back at what worked. It's empty until you finish your first year. After each year you'll also get the newspaper, which explains why things happened.`},
+ {sel:'.turn',pre:()=>{infoTab='cap';showStep()},t:'Your turn: four steps, in order',x:`This box is where you make decisions. Step 1: set the tax rate and the budget. Step 2: start up to two building projects (optional). Step 3: recommend a vote on one council item. Step 4: review and run the year. Nothing happens until you press the run button in Step 4, so you can go back and change anything.`},
+ {sel:'#stewbtn',t:'When you get stuck',x:`Click me any time. I'll give you tips in order of how urgent they are, with Previous and Next to move between them, and I'll explain taxes, bonds, the council and growth. When something urgent comes up, a pigeon flies in with a note. Now go look at Step 1. Good luck. You'll need it less than you think.`}];}
+function startTour(){
+ if(!S)return;stewClose();turnStep=0;check();tourEls=tourEls||(()=>{const sp=document.createElement('div');sp.className='tspot';sp.setAttribute('aria-hidden','true');
+  const cd=document.createElement('div');cd.className='tcard';cd.setAttribute('role','dialog');cd.setAttribute('aria-modal','true');cd.setAttribute('aria-labelledby','ttitle');document.body.append(sp,cd);return{sp,cd}})();
+ tourEls.sp.hidden=false;tourEls.cd.hidden=false;app.inert=true;{const sh=$('starthere');if(sh)sh.hidden=true}S.hints=(S.hints||0)+1;tourGo(0);}
+function tourGo(i){
+ const T=tourSteps();tourI=clamp(i,0,T.length-1);const st=T[tourI];if(st.pre)st.pre();
+ const el=document.querySelector(st.sel);if(!el){return tourGo(tourI+1)}
+ const last=tourI===T.length-1;
+ tourEls.cd.innerHTML=`<div class="tchead"><span class="av sm">${STEW_SVG}</span><div><p class="kick" style="margin:0">Dashboard tour · ${tourI+1} of ${T.length}</p><h2 id="ttitle">${st.t||'Your two bosses'}</h2></div></div><p>${esc(st.x)}</p>
+ <div class="tbar" aria-hidden="true"><i style="width:${(tourI+1)/T.length*100}%"></i></div>
+ <div class="tnav"><button data-act="tend" class="tskip">${last?'':'Skip tour'}</button>${tourI?'<button data-act="tback">← Back</button>':''}<button class="pri" data-act="${last?'tend':'tnext'}">${last?'Finish: go to Step 1':'Next →'}</button></div>`;
+ if(last)tourEls.cd.querySelector('.tskip').remove();
+ el.scrollIntoView({block:'center',behavior:'instant'});requestAnimationFrame(()=>{placeTour(st);const b=tourEls.cd.querySelector('[data-act=tnext],[data-act=tend].pri')||tourEls.cd.querySelector('button.pri');if(b)b.focus()});}
+function placeTour(st){
+ if(!tourEls)return;const st2=st||tourSteps()[tourI];const els=(st2.grp||[st2.sel]).map(q=>document.querySelector(q)).filter(Boolean);if(!els.length)return;
+ const rs=els.map(e=>e.getBoundingClientRect()),R={l:Math.min(...rs.map(r=>r.left)),t:Math.min(...rs.map(r=>r.top)),r:Math.max(...rs.map(r=>r.right)),b:Math.max(...rs.map(r=>r.bottom))},pad=8;
+ Object.assign(tourEls.sp.style,{left:R.l-pad+'px',top:R.t-pad+'px',width:R.r-R.l+pad*2+'px',height:R.b-R.t+pad*2+'px'});
+ const cd=tourEls.cd,vw=innerWidth,vh=innerHeight,cw=Math.min(460,vw-24);cd.style.width=cw+'px';const ch=cd.offsetHeight;
+ let x,y;
+ if(vw>900&&R.r+pad+16+cw<vw-12){x=R.r+pad+16;y=clamp(R.t,12,vh-ch-12)}
+ else if(vw>900&&R.l-pad-16-cw>12){x=R.l-pad-16-cw;y=clamp(R.t,12,vh-ch-12)}
+ else if(R.b+pad+12+ch<vh-12){x=clamp(R.l,12,vw-cw-12);y=R.b+pad+12}
+ else if(R.t-pad-12-ch>12){x=clamp(R.l,12,vw-cw-12);y=R.t-pad-12-ch}
+ else{x=(vw-cw)/2;y=vh-ch-12}
+ cd.style.left=x+'px';cd.style.top=y+'px';}
+function endTour(){
+ if(!tourEls)return;tourEls.sp.hidden=true;tourEls.cd.hidden=true;app.inert=false;
+ if(!S.toured){S.toured=true;save()}mapLayer='use';drawMap(false);infoTab='cap';turnStep=0;check();stewBtn();
+ const t=$('turn-h')||document.querySelector('.turn h2');if(t){t.scrollIntoView({block:'start'});t.tabIndex=-1;t.focus({preventScroll:true})}}
+addEventListener('resize',()=>{if(tourEls&&!tourEls.cd.hidden)placeTour()});
+addEventListener('scroll',()=>{if(tourEls&&!tourEls.cd.hidden)placeTour()},{passive:true});
 
 /* ---------- Year playback ---------- */
 function showModal(html,cls=''){if(modal.hidden)lastFocus=document.activeElement;modal.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="mtitle" class="${cls}">${html}</div>`;const h=modal.querySelector('h2,.breaking,.mast');if(h)h.id='mtitle';modal.hidden=false;app.inert=true;const b=modal.querySelector('button:not([disabled])');if(b)b.focus()}
@@ -1308,7 +1384,7 @@ function renderOver(){
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
- if(a==='pick'){S=newGame(b.dataset.id);save();renderGame(false);scrollTo(0,0);showModal(`<div class="stewline"><span class="av lg">${STEW_SVG}</span><h2>Welcome to ${SC().name}</h2></div><p><b>Ol' Stew:</b> "So you're the new ${S.role.toLowerCase()}. ${esc(SC().challenge)} Every year works the same way, four steps, in order."</p><ol class="howto"><li><b>Step 1:</b> set the tax rate and split the budget.</li><li><b>Step 2:</b> start up to two building projects (optional).</li><li><b>Step 3:</b> recommend a vote on one council item.</li><li><b>Step 4:</b> review and run the year.</li></ol><p>The steps are on the left side of the screen. Your city's map and numbers are on the right. After you run the year you watch what happens, then do it again for 15 years.</p><p><b>Goal:</b> ${fmt(SC().target)} residents by FY${FY0+YEARS}, without running out of water, sewer, housing or money, and without losing the residents or the business community.</p><p class="small mute">Stuck? Tap "Ask Ol' Stew" in the bottom corner of the screen.${primerDone()?'':' Haven\'t read the briefing? It\'s on the main screen and takes 15 minutes.'}</p><button class="pri" data-act="close">Start FY${FY0}</button>`)}
+ if(a==='pick'){S=newGame(b.dataset.id);save();renderGame(false);scrollTo(0,0);showModal(`<div class="stewline"><span class="av lg">${STEW_SVG}</span><h2>Welcome to ${SC().name}</h2></div><p><b>Ol' Stew:</b> "So you're the new ${S.role.toLowerCase()}. ${esc(SC().challenge)} Every year works the same way, four steps, in order."</p><ol class="howto"><li><b>Step 1:</b> set the tax rate and split the budget.</li><li><b>Step 2:</b> start up to two building projects (optional).</li><li><b>Step 3:</b> recommend a vote on one council item.</li><li><b>Step 4:</b> review and run the year.</li></ol><p>The steps are on the left side of the screen. Your city's map and numbers are on the right. After you run the year you watch what happens, then do it again for 15 years.</p><p><b>Goal:</b> ${fmt(SC().target)} residents by FY${FY0+YEARS}, without running out of water, sewer, housing or money, and without losing the residents or the business community.</p><p class="firstmove"><b>Your first move:</b> before you touch a single slider, click <b>Ask Ol' Stew</b> in the bottom-right corner (it's flashing). He'll walk you around your city, your rivals and your dashboard. Takes about three minutes.</p><p class="small mute">${primerDone()?'':' Haven\'t read the briefing? It\'s on the main screen and takes 15 minutes.'}</p><button class="pri" data-act="close">Got it</button>`)}
  else if(a==='resume'){try{const d=JSON.parse(localStorage.getItem('txcm'));if(!d.S.done)throw 0;S=d.S;seed=d.seed;renderGame(false)}catch(err){renderStart()}}
  else if(a==='quit'){renderStart();scrollTo(0,0)}
  else if(a==='close')closeModal();
@@ -1328,9 +1404,12 @@ document.addEventListener('click',e=>{
  else if(a==='ag'){S.plan.agenda=+b.dataset.k;renderAgenda();check()}
  else if(a==='coffee'){const k=+b.dataset.i;S.plan.coffee=S.plan.coffee===k?null:k;renderAgenda()}
  else if(a==='adopt')adopt();
- else if(a==='stew'){const d=$('stew');if(d&&!d.hidden)stewClose();else stewOpen(unread?'note':'tip')}
+ else if(a==='stew'){if(!S.toured){startTour();return}const d=$('stew');if(d&&!d.hidden)stewClose();else stewOpen(unread?'note':'tip')}
+ else if(a==='tour'){stewClose();startTour()}
+ else if(a==='tnext'||a==='tback'){tourGo(tourI+(a==='tnext'?1:-1))}
+ else if(a==='tend'){endTour()}
  else if(a==='stewclose')stewClose();
- else if(a==='stewtip'){if(stewTopic==='tip')stewIdx++;stewTopic='tip';S.hints++;renderStew()}
+ else if(a==='stewtip'){const d=+b.dataset.d;if(stewTopic==='tip')stewIdx+=d;stewTopic='tip';S.hints++;renderStew();const f=$('stew').querySelector(`[data-act=stewtip][data-d="${d||1}"]`);if(f)f.focus()}
  else if(a==='stewtopic'){stewTopic=b.dataset.t;S.hints++;renderStew()}});
 document.addEventListener('input',e=>{
  if(!S||!e.target.id)return;const id=e.target.id;
@@ -1339,6 +1418,7 @@ document.addEventListener('input',e=>{
  budgetText();check();});
 document.addEventListener('change',e=>{if(e.target.id==='mo'||e.target.id?.startsWith('a_'))renderStew()});
 document.addEventListener('keydown',e=>{
+ if(tourEls&&!tourEls.cd.hidden){if(e.key==='Escape'){endTour();return}if(e.key==='ArrowRight'){tourGo(tourI+1);return}if(e.key==='ArrowLeft'){tourGo(tourI-1);return}if(e.key==='Tab'){const f=[...tourEls.cd.querySelectorAll('button')];const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}
  if(!modal.hidden&&modal.querySelector('.lightbox')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const b=modal.querySelectorAll('.pnav [data-act=pig]')[e.key==='ArrowLeft'?0:1];if(b){b.click();return}}
  if(e.key==='Escape'){if(!modal.hidden){const c=modal.querySelector('[data-act=close]');if(c)c.click();return}const d=$('stew');if(d&&!d.hidden)stewClose()}
  if(e.key==='Tab'&&!modal.hidden){const f=[...modal.querySelectorAll('button:not([disabled]),input,a[href]')];if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!modal.contains(document.activeElement)){e.preventDefault();a.focus()}}});
