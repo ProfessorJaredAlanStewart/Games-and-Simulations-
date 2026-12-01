@@ -302,6 +302,15 @@ button.big{min-height:56px;font-size:20.5px;width:100%}
 .pnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media(max-width:640px){.pbox{grid-template-columns:minmax(0,1fr)}.pbig{min-height:0}.pbig img{max-height:42vh}}
 @media(prefers-reduced-motion:reduce){.pigcard{transition:none}.pigcard:hover{transform:none}}
+.odds summary{cursor:pointer;padding:4px 0}
+.fac{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:4px}
+.fac li{display:flex;gap:8px;align-items:flex-start}
+.fac li>span:first-child{flex:none;width:1em;color:var(--mute)}
+.fac li.up>span:first-child{color:var(--grn)}.fac li.dn>span:first-child{color:var(--red)}
+#ewhy,#vwhy{border-top:1px solid var(--line);padding-top:10px}
+#ewhy h3,#vwhy h3{margin:0 0 6px}
+.paper .pcols h3{margin-top:12px}.paper .pcols h3:first-child{margin-top:0}
+.paper .pcols p{margin:0 0 8px}
 .hublink{color:inherit;font-weight:700}
 </style>
 </head>
@@ -473,6 +482,27 @@ const SEATS_GL=[['Ald. Hank Hargrove','B'],['Ald. Marisol Treviño','N'],['Ald. 
 const FACTION={N:'Neighborhoods first',B:'Pro-business',S:'Swing vote'};
 const seatsOf=s=>s.gl?SEATS_GL:SEATS_HR;
 const yesShare=(pass,p)=>pass?50.5+Math.random()*Math.max(4,p*24):49.5-Math.random()*Math.max(4,(1-p)*24);
+const led=(s,k,amt,why)=>{if(Math.abs(amt)>=.05)s.led[k].push([amt,why])};
+function bondOdds(s,P,cost,idx){
+ const tv=s.pop*s.tvpc+dcTax(s),add=cost*.08/tv*100,F=[];let p=.45+s.approval/100*.5;
+ F.push([s.approval>=55?1:s.approval<45?-1:0,`Residents' approval is ${Math.round(s.approval)}%. Voters who trust city hall are more willing to take on debt.`]);
+ p-=Math.min(.25,add*1.2);F.push([add>.06?-1:add<.02?1:0,`It would add about ${(add*100).toFixed(1)} cents per $100 to the tax rate, ${add>.06?'a big ask':add<.02?'a small ask':'a moderate ask'}.`]);
+ const cp={water:s.cap.water,sewer:s.cap.sewer,neigh:s.cap.housing,infill:s.cap.housing,roads:s.cap.roads,transit:s.cap.roads,reuse:s.cap.water}[P.id];
+ if(cp){const u=s.pop/cp,pc=Math.round(u*100);if(u>=.95){p+=.12;F.push([1,`Voters can see the need: that system is ${pc}% full.`])}else if(u>=.85){p+=.05;F.push([1,`The need is starting to show: that system is ${pc}% full.`])}else{p-=.05;F.push([-1,`Voters do not see the need yet: that system is only ${pc}% full. Planning ahead is right, but it is harder to sell.`])}}
+ const rk={drain:'flood',warn:'flood',power:'storm',firewise:'fire',reuse:'water',workforce:'econ'}[P.id];
+ if(rk&&s.lastCrisis&&s.lastCrisis.key===rk&&s.year-s.lastCrisis.year<=2){p+=.15;F.push([1,'People remember the recent disaster and want protection.'])}
+ if(s.plan.mo>nnrOf(s)*1.005){p-=.07;F.push([-1,'You are also raising the operating tax rate this year.'])}
+ if(idx>0){p-=.05;F.push([-1,'It is the second bond on the same ballot. Voters tire of long lists.'])}
+ return{p:clamp(p,.1,.95),add,F};}
+function taxOdds(s,mo){const v=varOf(s),over=mo/v-1,p=clamp(.2+s.approval/100*.6-over*1.5,.05,.9);
+ return{p,F:[[s.approval>=55?1:s.approval<45?-1:0,`Residents' approval is ${Math.round(s.approval)}%.`],[over>.03?-1:0,`The rate is ${(over*100).toFixed(1)}% above the voter-approval rate. The bigger the jump, the harder the sell.`],[-1,'Tax-rate elections are a straight yes or no on higher taxes, with no new building to point to.']]}}
+function voteWhy(v){
+ const st=seatsOf(S),no=st.filter((x,i)=>!v.votes[i]),cnt=t=>no.filter(x=>x[1]===t).length,out=[],trust=Math.round(v.trust);
+ out.push(`Every member starts from how much they trust you. With residents at ${Math.round(v.res)}% and business at ${Math.round(v.biz)}%, that starting point was ${trust>=60?'strong':trust>=48?'middling':'weak'}.`);
+ const side=(d,who)=>d<=-1?`${who} expected this to hurt their side and leaned no.`:d>=1?`${who} expected this to help their side and leaned yes.`:`${who} saw little in it either way.`;
+ out.push(side(v.lean.r,'The neighborhood members')+' '+side(v.lean.b,'The pro-business members')+' Swing members split the difference.');
+ if(!v.pass){const parts=[];if(cnt('N'))parts.push(`${cnt('N')} neighborhood`);if(cnt('B'))parts.push(`${cnt('B')} pro-business`);if(cnt('S'))parts.push(`${cnt('S')} swing`);out.push(`The no votes: ${parts.join(', ')}. ${v.coffee==null?'You did not use your coffee meeting; it can flip one fence-sitter.':''} Before the vote your whip count showed about ${v.exp.toFixed(1)} of ${v.n} likely yes votes; you needed ${Math.floor(v.n/2)+1}. A count that close can go either way.`)}
+ return out;}
 function lean(s,ag,i){const sv=seed,c=JSON.parse(JSON.stringify(s)),a0=c.approval,b0=c.biz;try{ag.opts[i][1](c)}catch(e){}seed=sv;return{r:c.approval-a0,b:c.biz-b0}}
 function voteOdds(s,ag,i,coffee){
  const L=lean(s,ag,i),base=.64+((s.approval+s.biz)/2-50)/150;
@@ -502,7 +532,7 @@ const snap=s=>({pop:s.pop,cap:Math.min(s.cap.water,s.cap.sewer),housing:s.cap.ho
 function newGame(id){
  const c=SCEN.find(x=>x.id===id);
  const s={sc:id,year:0,pop:c.pop,young:c.young,tvpc:c.tvpc,mo:c.mo,prevMo:c.mo*(1+c.apprec),lastApprec:c.apprec,salespc:c.salespc,otherpc:150,gl:c.gl,role:c.role,g:c.g,jobs:c.jobs,isd:c.isd,qol:c.qol,safety:c.safety,infra:c.infra,
-  biz:55,dc:null,dcBuild:0,warnedB:false,hints:0,badges:[],newBadges:[],done:{},bondsWon:0,prevDev:null,elections:[],vote:null,crisisDone:null,
+  biz:55,dc:null,dcBuild:0,warnedB:false,led:{res:[],biz:[]},lastCrisis:null,hints:0,badges:[],newBadges:[],done:{},bondsWon:0,prevDev:null,elections:[],vote:null,crisisDone:null,
   cap:{water:c.cap.water*c.pop,sewer:c.cap.sewer*c.pop,housing:c.cap.housing*c.pop,roads:c.cap.roads*c.pop},landCap:c.land*c.pop,costPen:c.costPen,resil:{...c.resil},bonus:{safety:c.safety-60,qol:c.qol-60},
   debt:c.debtPc*c.pop,reserves:0,oblig:[],building:[],builtCount:{},approval:58,infl:1,payMult:1,impactFee:false,boost:0,strain:0,lastGrowth:0,cutFlag:false,used:[],history:[],reports:[],over:null};
  const r=revenue(s,s.mo);s.needScale=r.ops/s.pop*.92/910;s.reserves=r.ops*.25;s.lastOps=r.ops;
@@ -519,33 +549,34 @@ function pickAgenda(s){
  const pool=ok.filter(a=>a.id!=='charter'&&a.id!=='dc');return pool.length?pool[Math.floor(rnd()*pool.length)].id:null;}
 
 function startYear(){
- const s=S,L=[];s.yrLog=L;s.elections=[];s.vote=null;s.crisisDone=null;s.newBadges=[];
+ const s=S,L=[];s.yrLog=L;s.elections=[];s.vote=null;s.crisisDone=null;s.newBadges=[];s.led={res:[],biz:[]};
  const nnr=nnrOf(s),v=varOf(s);let mo=s.plan.mo;
  if(mo>v+1e-6){
-  const p=clamp(.2+s.approval/100*.6-(mo/v-1)*1.5,.05,.9),pass=rnd()<p;
-  s.elections.push({label:`Automatic tax-rate election: a ${rate(mo)} operating rate`,yes:yesShare(pass,p),pass});
+  const to=taxOdds(s,mo),p=to.p,pass=rnd()<p;
+  s.elections.push({kind:'tax',label:`Automatic tax-rate election: a ${rate(mo)} operating rate`,yes:yesShare(pass,p),pass,p,F:to.F});
   if(pass)L.push(['good',`Voters approved a rate of ${rate(mo)} in an automatic tax-rate election.`]);
-  else{mo=v;s.approval-=3;L.push(['bad',`Voters rejected the increase in an automatic tax-rate election. The rate rolled back to the voter-approval rate, ${rate(v)}.`])}}
- s.approval+=mo>nnr?-(mo/nnr-1)*45:(1-mo/nnr)*25;s.biz+=mo>nnr?-(mo/nnr-1)*35:(1-mo/nnr)*15;s.mo=mo;
+  else{mo=v;s.approval-=3;led(s,'res',-3,'Lost a tax-rate election');L.push(['bad',`Voters rejected the increase in an automatic tax-rate election. The rate rolled back to the voter-approval rate, ${rate(v)}.`])}}
+ {const dA=mo>nnr?-(mo/nnr-1)*45:(1-mo/nnr)*25,dB=mo>nnr?-(mo/nnr-1)*35:(1-mo/nnr)*15,w=mo>nnr*1.001?'Tax rate set above the no-new-revenue rate':'Tax bills held flat or cut';s.approval+=dA;s.biz+=dB;led(s,'res',dA,w);led(s,'biz',dB,w)}s.mo=mo;
  const ag=AGENDA.find(a=>a.id===s.agendaId);
  if(ag&&s.plan.agenda!=null){
+  const a0=s.approval,b0=s.biz,ln=lean(s,ag,s.plan.agenda);
   const rec=s.plan.agenda,odds=voteOdds(s,ag,rec,s.plan.coffee),votes=odds.map(p=>rnd()<p),yes=votes.filter(Boolean).length,need=Math.floor(odds.length/2)+1,pass=yes>=need,last=ag.opts.length-1;
   const applied=pass?rec:(rec===last?0:last);
-  s.vote={title:ag.title,recLabel:ag.opts[rec][0],appliedLabel:ag.opts[applied][0],votes,yes,n:odds.length,pass,coffee:s.plan.coffee};
+  s.vote={title:ag.title,recLabel:ag.opts[rec][0],appliedLabel:ag.opts[applied][0],votes,yes,n:odds.length,pass,coffee:s.plan.coffee,lean:ln,exp:odds.reduce((a,b)=>a+b,0),res:s.approval,biz:s.biz,trust:(s.approval+s.biz)/2};
   L.push(pass?['good',`The council approved your recommendation ${yes}–${odds.length-yes}.`]:['bad',`The council rejected your recommendation ${yes}–${odds.length-yes} and voted instead to: ${ag.opts[applied][0].toLowerCase()}.`]);
   if(pass&&yes===odds.length)award(s,'whip');
   if(!pass){s.approval-=1;s.biz-=1}
-  L.push(ag.opts[applied][1](s));s.used.push(ag.id)}
- for(const p of s.plan.proj){
+  L.push(ag.opts[applied][1](s));s.used.push(ag.id);led(s,'res',s.approval-a0,`Council item: ${ag.title}`);led(s,'biz',s.biz-b0,`Council item: ${ag.title}`)}
+ let bi=0;for(const p of s.plan.proj){
   const P=PROJ.find(x=>x.id===p.id),cost=projCost(s,P);
   if(p.fund==='cash'){if(s.reserves>=cost){s.reserves-=cost;begin(s,P);L.push(['good',`Started ${P.name}, paid in cash (${money(cost)}).`])}else L.push(['bad',`Not enough reserves to pay cash for ${P.name}.`]);continue}
   const tv=s.pop*s.tvpc+dcTax(s),newIs=(s.debt+cost)*.08/tv*100;
   const dlim=s.gl?1:1.5;if(newIs>dlim){L.push(['bad',`${P.name}: debt payments would need more than $${dlim.toFixed(2)} per $100 of value, so the Attorney General would not approve the bonds.`]);continue}
   if(s.mo+newIs>capRate(s)){L.push(['bad',`${P.name}: the total rate would pass the constitutional cap of $${capRate(s).toFixed(2)}.`]);continue}
-  const bp=clamp(.45+s.approval/100*.5,.2,.95),bpass=rnd()<bp;
-  s.elections.push({label:`Bond election: ${money(cost)} for ${P.name.toLowerCase()}`,yes:yesShare(bpass,bp),pass:bpass});
+  const bo=bondOdds(s,P,cost,bi++),bp=bo.p,bpass=rnd()<bp;
+  s.elections.push({kind:'bond',label:`Bond election: ${money(cost)} for ${P.name.toLowerCase()}`,yes:yesShare(bpass,bp),pass:bpass,p:bp,F:bo.F});
   if(bpass){s.debt+=cost;begin(s,P);s.bondsWon++;if(s.bondsWon>=3)award(s,'bonds');L.push(['good',`Voters approved ${money(cost)} in bonds for ${P.name}.`])}
-  else{s.approval-=1;L.push(['bad',`Voters rejected the ${money(cost)} bond for ${P.name}.`])}}
+  else{s.approval-=1;led(s,'res',-1,'A bond proposal failed');L.push(['bad',`Voters rejected the ${money(cost)} bond for ${P.name}.`])}}
  const r=revenue(s,s.mo);let avail=r.ops;
  if(s.dcBuild>0){avail+=s.dc.v*.001;s.dcBuild--;L.push(['good',`Data center construction crews add ${money(s.dc.v*.001)} in sales tax this year.`])}
  if(s.dc&&s.dc.abate>0){s.dc.abate--;if(!s.dc.abate)L.push(['good','The data center tax abatement expires: the city now collects full property tax on the campus.'])}
@@ -578,12 +609,13 @@ function crisisOptions(c){
   {label:'Full emergency response and rebuild now',cost:b,fx:s=>{s.infra-=8*D;s.approval+=2;s.extraOut=.008*D}},
   {label:'Minimal response; wait for state and federal aid',cost:b*.35,fx:s=>{s.infra-=16*D;s.approval-=8*D;s.extraOut=.02*D}}];}
 function resolveCrisis(i){
- const s=S,c=s.crisis,o=crisisOptions(c)[i];s.reserves-=o.cost;o.fx(s);s.approval-=4*c.D;s.infra=clamp(s.infra,0,100);
+ const s=S,c=s.crisis,o=crisisOptions(c)[i],ca0=s.approval,cb0=s.biz;s.lastCrisis={key:CRISES[c.k].key,year:s.year};s.reserves-=o.cost;o.fx(s);s.approval-=4*c.D;s.infra=clamp(s.infra,0,100);
  const sev=c.D>.6?'severe':c.D>.3?'serious':'limited';
  s.yrLog.push(['bad',`${CRISES[c.k].name}: ${sev} damage (your ${c.k==='mainbreak'?'infrastructure condition':RESIL_NAME[CRISES[c.k].key].toLowerCase()+' resilience'} was ${Math.round(c.res)}). You chose: ${o.label.toLowerCase()}${o.cost?`, costing ${money(o.cost)}`:''}.`]);
  if(CRISES[c.k].key==='econ')s.biz-=8*c.D;
  if(CRISES[c.k].key==='water'&&s.dc&&s.dc.cool==='evap'){s.approval-=6;s.yrLog.push(['bad','Residents under watering restrictions watch the data center keep cooling with city water. The water group packs the next council meeting.'])}
  if((c.k==='winter'||c.k==='heat')&&s.dc&&!SC().dc.grid)s.yrLog.push(['note','Under SB 6 (2025), utilities can cut power to large data centers during rolling outages, so the campus did not add to the strain on homes.']);
+ led(s,'res',s.approval-ca0,`${CRISES[c.k].name} and your response`);led(s,'biz',s.biz-cb0,CRISES[c.k].name);
  s.crisisDone={k:c.k,D:c.D,res:c.res,choice:i};
  if(c.res>=60||i===0&&c.D<.5)award(s,'storm');}
 function finishYear(){
@@ -609,14 +641,16 @@ function finishYear(){
  if(uw>1){strain+=(uw-1)*60;L.push(['bad','Water demand exceeds supply: summer boil-water notices and low pressure.'])}
  if(us>1){strain+=(us-1)*60;L.push(['bad','The wastewater plant is over capacity: sewer overflows and state violation notices.'])}
  if(ur>1.1)L.push(['bad','Traffic is now the top complaint at council meetings.']);
- s.strain=Math.min(strain,10);s.approval-=s.strain+Math.max(0,ur-1.05)*25;
+ s.strain=Math.min(strain,10);s.approval-=s.strain+Math.max(0,ur-1.05)*25;led(s,'res',-s.strain,'Water or sewer over capacity');led(s,'res',-Math.max(0,ur-1.05)*25,'Traffic congestion');
  s.infl*=1.03;s.salespc*=1.025;s.otherpc*=1.025;
  const R=s.ratios,svc=(Math.min(R.safety,1.5)+Math.min(R.maint,1.5)+Math.min(R.parks,1.5))/3;
- s.approval+=(55-s.approval)*.1+(svc-1)*8+(s.lastGrowth>.005&&!strain?2:0)+(s.lastGrowth<0?-3:0);
- s.biz+=(55-s.biz)*.1+(Math.min(R.econ,1.5)-1)*6+(Math.min(R.plan,1.5)-1)*5-Math.max(0,s.mo+isRate(s)-.6)*15+(s.lastGrowth>.02?2:s.lastGrowth<0?-3:0)-(desired-growth>s.pop*.002?3:0)-s.strain*.5;
+ {const A2=[[(svc-1)*8,svc>=1?'Police, streets and parks funded at or above need':'Police, streets or parks funded below need'],[s.lastGrowth>.005&&!strain?2:0,'Healthy growth without strain'],[s.lastGrowth<0?-3:0,'The city lost population'],[(55-s.approval)*.1,'Drift back toward the middle as old news fades']];
+ for(const[a,w]of A2){s.approval+=a;led(s,'res',a,w)}
+ const tr=s.mo+isRate(s),B2=[[(Math.min(R.econ,1.5)-1)*6,R.econ>=1?'Economic development funded at or above need':'Economic development underfunded'],[(Math.min(R.plan,1.5)-1)*5,R.plan>=1?'Permits moving quickly':'Slow permits: planning underfunded'],[-Math.max(0,tr-.6)*15,'High total tax rate'],[s.lastGrowth>.02?2:s.lastGrowth<0?-3:0,s.lastGrowth<0?'A shrinking market':'A growing market'],[desired-growth>s.pop*.002?-3:0,'Builders turned away for lack of capacity'],[-s.strain*.5,'Utilities over capacity'],[(55-s.biz)*.1,'Drift back toward the middle as old news fades']];
+ for(const[a,w]of B2){s.biz+=a;led(s,'biz',a,w)}}
  if(s.boost>0)s.boost--;
  s.approval=clamp(s.approval,0,100);s.biz=clamp(s.biz,0,100);s.jobs=clamp(s.jobs,5,95);s.qol=clamp(s.qol,0,100);s.safety=clamp(s.safety,0,100);s.isd=clamp(s.isd,5,95);
- if(s.reserves<0){if(s.reserves<-.1*s.lastOps)s.over='broke';else{s.cutFlag=true;s.approval-=8;L.push(['bad','Reserves went negative. Texas cities must adopt balanced budgets, so every department takes a 10% cut next year.'])}}
+ if(s.reserves<0){if(s.reserves<-.1*s.lastOps)s.over='broke';else{s.cutFlag=true;s.approval-=8;led(s,'res',-8,'Reserves went negative');L.push(['bad','Reserves went negative. Texas cities must adopt balanced budgets, so every department takes a 10% cut next year.'])}}
  if(s.approval<20&&!s.over){if(s.warned)s.over='fired';else{s.warned=true;L.push(['bad','The council puts you on notice in a closed session. If approval is still below 20% next year, they will vote on your contract.'])}}
  if(s.approval>=30)s.warned=false;
  if(s.biz<20&&!s.over){if(s.warnedB)s.over='firedB';else{s.warnedB=true;L.push(['bad','Major employers and developers tell council members you are driving business away. If business confidence is still below 20% next year, the council will vote on your contract.'])}}
@@ -625,7 +659,7 @@ function finishYear(){
  if(s.pop>=c0.target)award(s,'goal');
  if(s.young>=c0.young+2)award(s,'young');
  if(s.reserves/s.lastOps>.25&&s.lastGrowth>.02)award(s,'books');
- s.reports.unshift({fy:FY0+s.year-1,lines:L,pop:s.pop,growth:s.lastGrowth,crisis:s.crisisDone,vote:s.vote,elections:s.elections,badges:[...s.newBadges]});
+ s.reports.unshift({fy:FY0+s.year-1,lines:L,pop:s.pop,growth:s.lastGrowth,crisis:s.crisisDone,vote:s.vote,elections:s.elections,badges:[...s.newBadges],led:s.led,mig:{A,avg,want:desired,lost:Math.max(0,desired-growth),bind:bind[0],limited:desired>head}});
  if(!s.over&&s.year>=YEARS)s.over='done';
  if(!s.over){s.agendaId=pickAgenda(s);s.plan={mo:Math.min(s.mo,varOf(s)),proj:[],agenda:null,coffee:null}}
  save();}
@@ -717,7 +751,7 @@ function stewTips(s){
 
 const EXPLAIN={
  taxes:"Every year the appraisal district says homes are worth more. If you keep the same rate, you collect more money, and Texas calls that a tax increase. The no-new-revenue rate collects the same money as last year. The voter-approval rate lets you collect 3.5% more on existing property. Go above that and an election happens automatically. Meanwhile your costs go up about 3% a year. That squeeze is the whole job.",
- bonds:"A general obligation bond is a 20-year loan the voters have to approve. The payments come from a separate debt rate, which isn't counted against the 3.5% limit. The Attorney General won't sign off if your debt rate passes $1.50 per $100 in a home-rule city, or $1.00 in a small general-law town. Big projects need bonds. Small ones, pay cash.",
+ bonds:"A general obligation bond is a 20-year loan the voters have to approve. Voters say yes more often when they trust city hall, when the cost is small, and when they can see the need with their own eyes. They say no more often when taxes are already going up or the ballot is crowded. Each project shows its odds before you commit. The payments come from a separate debt rate, which isn't counted against the 3.5% limit. The Attorney General won't sign off if your debt rate passes $1.50 per $100 in a home-rule city, or $1.00 in a small general-law town. Big projects need bonds. Small ones, pay cash.",
  council:"You don't vote. You recommend. The council votes, and each member answers to somebody: neighborhood folks, business folks, or whoever talked to them last. Before you adopt the budget, check the whip count on the agenda item. Once a year you can buy one member a cup of coffee. Pick the one who's on the fence."+" In a small general-law town you're working with a board of aldermen instead.",
  growth:"Growth doesn't wait for you. Water and sewer plants take 3 years, roads and neighborhoods take 2. Watch the capacity meters. When one says it'll be full in 3 years, you're already late."};
 
@@ -1139,11 +1173,12 @@ function budgetText(){
 function renderProjects(){
  const s=S;const avail=PROJ.filter(P=>(!P.min||s.pop>=P.min)&&(P.rep||!s.builtCount[P.id])&&!s.building.find(b=>b.id===P.id));
  const chosen=s.plan.proj;
- $('projects').innerHTML=`<div><h3>Step 2: Capital projects (optional)</h3><p class="small mute" style="margin:0">Start up to two a year. Pay cash from reserves, or put bonds to the voters on election night (passes more often when residents are happy).</p></div>${coach('Look at the capacity meters first. If water, sewer or housing fills up in 3 years or less, start that project now. A bond election saves your reserves but can fail; cash always works if you have it.')}
+ $('projects').innerHTML=`<div><h3>Step 2: Capital projects (optional)</h3><p class="small mute" style="margin:0">Start up to two a year. Pay cash from reserves (${money(s.reserves)} on hand), or put bonds to the voters. Each project shows its odds at the ballot and why.</p></div>${coach('Look at the capacity meters first. If water, sewer or housing fills up in 3 years or less, start that project now. A bond election saves your reserves but can fail; cash always works if you have it.')}
  ${s.building.length?`<div class="small"><b>Under construction:</b> ${s.building.map(b=>`${PROJ.find(x=>x.id===b.id).name} (online FY${b.done})`).join('; ')}</div>`:''}
  <div class="plist">${GROUPS.map(([gn,ids])=>{const list=avail.filter(P=>ids.includes(P.id));return list.length?`<h4>${gn}</h4>`+list.map(P=>{const cost=projCost(s,P),ch=chosen.find(x=>x.id===P.id),full=chosen.length>=2&&!ch;
   return`<div class="proj"><div class="h"><b>${P.name}</b><span class="small" style="white-space:nowrap">${money(cost)} · ${P.lead} yr</span></div><span class="small">${P.does}</span>
-  <div class="bt"><button data-act="proj" data-id="${P.id}" data-f="cash" aria-pressed="${!!(ch&&ch.fund==='cash')}" aria-label="Pay cash for ${P.name}" class="${ch&&ch.fund==='cash'?'on':''}" ${(full||cashLeft()<cost)&&!(ch&&ch.fund==='cash')?'disabled':''}>Pay cash</button><button data-act="proj" data-id="${P.id}" data-f="bond" aria-pressed="${!!(ch&&ch.fund==='bond')}" aria-label="Bond election for ${P.name}" class="${ch&&ch.fund==='bond'?'on':''}" ${full?'disabled':''}>Bond election</button></div></div>`}).join(''):''}).join('')}</div>`;}
+  <div class="bt"><button data-act="proj" data-id="${P.id}" data-f="cash" aria-pressed="${!!(ch&&ch.fund==='cash')}" aria-label="Pay cash for ${P.name}" class="${ch&&ch.fund==='cash'?'on':''}" ${(full||cashLeft()<cost)&&!(ch&&ch.fund==='cash')?'disabled':''}>Pay cash</button><button data-act="proj" data-id="${P.id}" data-f="bond" aria-pressed="${!!(ch&&ch.fund==='bond')}" aria-label="Bond election for ${P.name}" class="${ch&&ch.fund==='bond'?'on':''}" ${full?'disabled':''}>Bond election</button></div>${(()=>{const idx=ch&&ch.fund==='bond'?chosen.filter(x=>x.fund==='bond').findIndex(x=>x.id===P.id):chosen.filter(x=>x.fund==='bond').length,bo=bondOdds(s,P,cost,idx),short=cashLeft()<cost&&!(ch&&ch.fund==='cash');
+   return`<details class="odds"${ch&&ch.fund==='bond'?' open':''}><summary class="small">Bond odds: about <b>${Math.round(bo.p*100)}%</b>${short?` · cash needs ${money(cost)}, you have ${money(Math.max(0,cashLeft()))}`:''}</summary><ul class="fac small">${bo.F.map(([d,t])=>`<li class="${d>0?'up':d<0?'dn':''}"><span aria-hidden="true">${d>0?'▲':d<0?'▼':'•'}</span><span><span class="sr">${d>0?'Helps: ':d<0?'Hurts: ':''}</span>${t}</span></li>`).join('')}</ul></details>`})()}</div>`}).join(''):''}).join('')}</div>`;}
 function cashLeft(){const s=S;return s.reserves-s.plan.proj.filter(p=>p.fund==='cash').reduce((a,p)=>a+projCost(s,PROJ.find(x=>x.id===p.id)),0)}
 
 function seatChips(odds,votes,coffee,clickable){
@@ -1153,7 +1188,7 @@ function renderAgenda(){
  const s=S,ag=AGENDA.find(a=>a.id===s.agendaId);
  let whip='';
  if(ag&&s.plan.agenda!=null){const odds=voteOdds(s,ag,s.plan.agenda,s.plan.coffee),exp=odds.reduce((a,b)=>a+b,0),need=Math.floor(odds.length/2)+1;
-  whip=`<div class="whip"><p class="small" style="margin:0"><b>Whip count:</b> about ${Math.round(exp)} of ${odds.length} likely to vote yes; you need ${need}. ${s.gl?'Small general-law towns have a board of aldermen; the mayor votes only to break a tie.':''} Tap a member to buy them coffee (once a year): it wins a lot of fence-sitters.</p>${seatChips(odds,null,s.plan.coffee,true)}</div>`}
+  whip=`<div class="whip"><p class="small" style="margin:0"><b>Whip count:</b> about ${Math.round(exp)} of ${odds.length} likely to vote yes; you need ${need}. ${s.gl?'Small general-law towns have a board of aldermen; the mayor votes only to break a tie.':''} Tap a member to buy them coffee (once a year): it wins a lot of fence-sitters.</p><p class="small mute" style="margin:0">How they decide: everyone starts from how much they trust you (your two meters, averaged). Neighborhood members then move with what the option does to residents' approval, pro-business members with what it does to business confidence, and swing members with both.</p>${seatChips(odds,null,s.plan.coffee,true)}</div>`}
  $('agenda').innerHTML=`<div><h3>Step 3: Council agenda</h3><p class="small mute" style="margin:0">Recommend one option. The council votes on it after you adopt the budget, and it can overrule you.</p></div>${coach('Read who is pushing. Pick an option, then check the whip count. If you are short of votes, buy coffee for the closest swing member.')}`+(ag?`<p><b>${ag.title}</b></p><p>${esc(agText(ag,'text'))}</p><p class="small"><b>Who is pushing:</b> ${esc(agText(ag,'who'))}</p><div class="bt">${ag.opts.map((o,i)=>`<button data-act="ag" data-k="${i}" aria-pressed="${s.plan.agenda===i}" class="${s.plan.agenda===i?'on':''}">${o[0]}</button>`).join('')}</div>${whip}`:'<p>No items this year.</p>');}
 
 function renderLog(){
@@ -1186,18 +1221,20 @@ const next=()=>new Promise(r=>{nextR=r});
 
 async function stageElection(e){
  const voters=Math.max(300,Math.round(S.pop*.09)),final=e.yes;
- showModal(`<p class="kick">Election night</p><h2>${esc(e.label)}</h2><div class="ebar" aria-hidden="true"><i id="ey" style="width:50%"></i><em></em></div><div class="erow"><span>For <b id="eyv">0</b></span><span id="ep" class="mute">0% of precincts reporting</span><span>Against <b id="env">0</b></span></div><div id="estamp" class="stamp" hidden></div><p class="sr" aria-live="polite" id="elive"></p><button class="pri" data-act="next" id="enext" disabled>Continue</button>`,'elect');
+ showModal(`<p class="kick">Election night</p><h2>${esc(e.label)}</h2><div class="ebar" aria-hidden="true"><i id="ey" style="width:50%"></i><em></em></div><div class="erow"><span>For <b id="eyv">0</b></span><span id="ep" class="mute">0% of precincts reporting</span><span>Against <b id="env">0</b></span></div><div id="estamp" class="stamp" hidden></div><p class="sr" aria-live="polite" id="elive"></p><div id="ewhy" hidden></div><button class="pri" data-act="next" id="enext" disabled>Continue</button>`,'elect');
  const steps=RM?1:14;
  for(let k=1;k<=steps;k++){const f=k/steps,noise=(1-f)*(Math.random()-.5)*14,sh=clamp(final+noise,5,95),cnt=voters*f;
   $('ey').style.width=sh+'%';$('eyv').textContent=fmt(cnt*sh/100);$('env').textContent=fmt(cnt*(100-sh)/100);$('ep').textContent=`${Math.round(f*100)}% of precincts reporting`;await wait(170)}
  const st=$('estamp');st.textContent=e.pass?'Passes':'Fails';st.className='stamp '+(e.pass?'ok':'no');st.hidden=false;$('elive').textContent=`${e.pass?'Passes':'Fails'} with ${final.toFixed(1)}% in favor.`;
+ if(e.F){const neg=e.F.filter(f=>f[0]<0).length;$('ewhy').innerHTML=`<h3>Why it ${e.pass?'passed':'failed'}</h3><p class="small" style="margin:0 0 6px">Going in, the odds were about <b>${Math.round(e.p*100)}%</b>. ${e.pass?(e.p<.5?'You beat the odds.':'The odds held.'):(e.p>=.5?'It was more likely than not to pass, but no election is certain.':'The odds were against it.')}</p><ul class="fac small">${e.F.map(([d,t])=>`<li class="${d>0?'up':d<0?'dn':''}"><span aria-hidden="true">${d>0?'▲':d<0?'▼':'•'}</span><span><span class="sr">${d>0?'Helped: ':d<0?'Hurt: ':''}</span>${t}</span></li>`).join('')}</ul>${e.pass?'':`<p class="small" style="margin:6px 0 0"><b>To improve the odds next time:</b> ${e.kind==='tax'?'stay at or under the voter-approval rate, or raise residents\' approval first by funding services and siding with neighborhoods.':'raise residents\' approval, ask for less at once (a cheaper project, or one bond per ballot), skip a tax increase the same year, or wait until the need is visible. Small projects can be paid in cash with no vote.'}</p>`}`;$('ewhy').hidden=false}
  $('enext').disabled=false;$('enext').focus();await next();}
 
 async function stageVote(v){
- showModal(`<p class="kick">Council chambers, regular meeting</p><h2>${esc(v.title)}</h2><p>Your recommendation: <b>${esc(v.recLabel)}</b>. The ${S.gl?'aldermen':'council'} vote${S.gl?'':' (roll call)'}:</p>${seatChips(null,null,v.coffee,false)}<p id="vres" class="vres" aria-live="polite"></p><button class="pri" data-act="next" id="vnext" disabled>Continue</button>`,'council');
+ showModal(`<p class="kick">Council chambers, regular meeting</p><h2>${esc(v.title)}</h2><p>Your recommendation: <b>${esc(v.recLabel)}</b>. The ${S.gl?'aldermen':'council'} vote${S.gl?'':' (roll call)'}:</p>${seatChips(null,null,v.coffee,false)}<p id="vres" class="vres" aria-live="polite"></p><div id="vwhy" hidden></div><button class="pri" data-act="next" id="vnext" disabled>Continue</button>`,'council');
  for(let k=0;k<v.votes.length;k++){await wait(420);const el=$('seat'+k);if(el){el.classList.add(v.votes[k]?'yes':'no');el.insertAdjacentHTML('beforeend',`<span class="vote">${v.votes[k]?'Yes':'No'}</span>`)}}
  await wait(300);
  $('vres').innerHTML=v.pass?`<span class="ok">Motion carries, ${v.yes}–${v.n-v.yes}.</span>`:`<span class="warn">Motion fails, ${v.yes}–${v.n-v.yes}.</span> The council votes instead to: <b>${esc(v.appliedLabel.toLowerCase())}</b>.`;
+ if(v.lean){$('vwhy').innerHTML=`<h3>Why they voted this way</h3>${voteWhy(v).map(t=>`<p class="small" style="margin:0 0 6px">${esc(t)}</p>`).join('')}`;$('vwhy').hidden=false}
  $('vnext').disabled=false;$('vnext').focus();await next();}
 
 function stageCrisis(cr){
@@ -1207,6 +1244,15 @@ function stageCrisis(cr){
   showModal(`<div class="breaking"><span>Breaking</span> ${esc(C.name)}</div><div class="mapbox sm">${mapSVG(S,{crisis:cr.k})}</div><p>${C.text}</p><p class="small mute">Readiness for this hazard: ${Math.round(cr.res)} of 100. Full response bill: ${money(cr.base)}. Reserves: ${money(S.reserves)}.</p><div class="stewline"><span class="av sm">${STEW_SVG}</span><p class="small"><b>Ol' Stew:</b> ${stewSays}</p></div>${timersOn?`<div class="timer" aria-hidden="true"><i id="tbar"></i></div><p class="small mute" id="tlab">The mayor needs an answer in 30 seconds. If you don't decide, staff will take the cheapest option. <button data-act="stopclock" style="min-height:44px">Stop the clock, I need more time</button></p>`:''}<div class="opts">${o.map((x,i)=>`<button data-act="next" data-v="${i}">${x.label}${x.cost?` · ${money(x.cost)}`:' · no cost now'}</button>`).join('')}</div>`,'crisis');
   if(timersOn){let t=30;const bar=$('tbar');crisisTimer=setInterval(()=>{t-=.25;if(bar)bar.style.width=(t/30*100)+'%';if(t<=0){clearInterval(crisisTimer);crisisTimer=null;take(cheap)}},250)}});}
 
+function whyHTML(s,r,before){
+ const top=(arr)=>{const m=new Map();for(const[a,w]of arr)m.set(w,(m.get(w)||0)+a);return[...m].filter(x=>Math.abs(x[1])>=.3).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4)};
+ const lst=arr=>top(arr).map(([w,a])=>`<li class="${a>0?'up':'dn'}"><span aria-hidden="true">${a>0?'▲':'▼'}</span><span>${esc(w)} <b>(${a>0?'+':'−'}${Math.abs(a).toFixed(1)})</b></span></li>`).join('')||'<li><span>•</span><span>Nothing moved it much.</span></li>';
+ const g=r.mig,pc=(r.growth*100).toFixed(1);
+ let popT=`Families compare you with the rival cities. Your appeal score was ${Math.round(g.A)} against their average of ${Math.round(g.avg)}, ${g.A>g.avg+1?'so more people chose you':g.A<g.avg-1?'so more people chose them':'about even'}. `;
+ popT+=g.limited&&g.lost>before.pop*.002?`About ${fmt(g.want)} more people wanted to live here, but ${g.bind} capacity only had room for some of them, and about ${fmt(g.lost)} went elsewhere.`:r.growth>=0?`That worked out to ${pc}% growth, and you had room for everyone who came.`:`More people left than arrived.`;
+ const el=r.elections.filter(e=>e.F).map(e=>{const k=e.F.filter(f=>e.pass?f[0]>0:f[0]<0).slice(0,2).map(f=>f[1]).join(' ');return`<p class="small"><b>${esc(e.label)} ${e.pass?'passed':'failed'}</b> (odds going in: about ${Math.round(e.p*100)}%). ${esc(k||'It came down to turnout.')}</p>`}).join('');
+ const vt=r.vote&&r.vote.lean?`<p class="small"><b>Council vote, ${r.vote.yes}–${r.vote.n-r.vote.yes}.</b> ${esc(voteWhy(r.vote).slice(1).join(' '))}</p>`:'';
+ return`<h3>Why it happened</h3><p class="small"><b>Population.</b> ${esc(popT)}</p><p class="small" style="margin-bottom:2px"><b>Residents' approval</b> moved for these reasons:</p><ul class="fac small">${lst(r.led.res)}</ul><p class="small" style="margin-bottom:2px"><b>Business confidence</b> moved for these reasons:</p><ul class="fac small">${lst(r.led.biz)}</ul>${el}${vt}`;}
 function headline(s,r,c){
  const N=c.name.toUpperCase();
  if(r.crisis){const C=CRISES[r.crisis.k];return({flood:`FLOODWATERS SWAMP ${N}`,water:`DRY SPELL: ${N} UNDER WATER RESTRICTIONS`,fire:`WILDFIRE CHARGES TOWARD ${N}`,storm:`${N} DIGS OUT AFTER ${C.name.toUpperCase()}`,econ:`${C.name.toUpperCase()} RATTLES ${N}`,infra:`PIPES BURST; ${N} BOILS ITS WATER`})[C.key]}
@@ -1222,7 +1268,7 @@ async function stagePaper(before){
  showModal(`<div class="mast"><span>${esc(c.name)}</span> Courier</div><p class="dateline">FY${r.fy} year-end edition · 25¢ · ${fmt(r.pop)} residents and counting</p><h2 class="hed">${esc(headline(s,r,c))}</h2>
  <div class="pstats"><div><b>${fmt(s.pop)}</b><span>Population ${d(s.pop,before.pop,fmt)}</span></div><div><b>${Math.round(s.approval)}%</b><span>Residents ${d(s.approval,before.app,x=>Math.round(x)+' pts')}</span></div><div><b>${Math.round(s.biz)}%</b><span>Business ${d(s.biz,before.biz,x=>Math.round(x)+' pts')}</span></div><div><b>${money(s.reserves)}</b><span>Reserves ${d(s.reserves,before.res,money)}</span></div></div>
  ${r.badges.length?`<div class="badges">${r.badges.map(b=>`<div class="badge"><b><span aria-hidden="true">🏅</span> ${BADGES[b][0]}</b><span>${BADGES[b][1]}</span></div>`).join('')}</div>`:''}
- <div class="pcols"><div><h3>The year in brief</h3><ul class="small">${r.lines.map(([t,x])=>`<li class="${t}"><span class="sr">${t==='good'?'Good news: ':t==='bad'?'Problem: ':''}</span>${x}</li>`).join('')||'<li>A quiet year.</li>'}</ul></div>
+ <div class="pcols"><div><h3>The year in brief</h3><ul class="small">${r.lines.map(([t,x])=>`<li class="${t}"><span class="sr">${t==='good'?'Good news: ':t==='bad'?'Problem: ':''}</span>${x}</li>`).join('')||'<li>A quiet year.</li>'}</ul>${r.led?whyHTML(s,r,before):''}</div>
  <div class="column"><div class="stewline"><span class="av sm">${STEW_SVG}</span><h3>Ask Ol' Stew</h3></div><p class="small"><i>${QUIPS[r.fy%QUIPS.length]}</i></p><p class="small">${esc(tips[0].t)}</p><p class="small mute" style="margin:6px 0 0">As dictated to ${pigeonFor(tips[0].t)[0]}, staff pigeon.</p></div></div>
  <button class="pri" data-act="next">Plan FY${FY0+s.year}</button>`,'paper');
  await next();}
