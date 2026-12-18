@@ -157,6 +157,7 @@ body.shake{animation:shake .5s;}
 #scareOverlay.has-img .jk{position:absolute;left:0;right:0;bottom:7%;text-shadow:0 3px 0 #000,0 0 18px #000;}
 @keyframes lunge{0%{transform:scale(.2);filter:brightness(.15);}70%{transform:scale(1.22);filter:none;}100%{transform:scale(1.1);}}
 @keyframes jitter{0%,100%{transform:scale(1.1) translate(0,0);}25%{transform:scale(1.1) translate(-7px,4px);}50%{transform:scale(1.12) translate(6px,-5px);}75%{transform:scale(1.1) translate(-4px,-6px);}}
+#secretBoo{position:fixed;left:0;bottom:0;width:64px;height:64px;opacity:0;border:0;background:none;cursor:default;z-index:950;-webkit-tap-highlight-color:transparent;}
 #blackout{position:fixed;inset:0;background:#000;z-index:4900;opacity:0;pointer-events:none;}
 #blackout.on{animation:lightsOut 1s forwards;}
 @keyframes lightsOut{0%{opacity:0;}18%{opacity:.7;}30%{opacity:.15;}58%{opacity:.88;}70%{opacity:.45;}100%{opacity:1;}}
@@ -244,6 +245,8 @@ body.shake{animation:shake .5s;}
 
 <!-- GAME -->
 <div class="game-screen" id="gameScreen">
+  <!-- Secret: an invisible button in the bottom-left corner fires a jumpscare. It costs nobody a turn. -->
+  <button id="secretBoo" tabindex="-1" aria-hidden="true" onclick="prankScare()"></button>
   <div class="game-header"><div class="game-title rainbow">Wheel of Levi!</div></div>
   <div class="scoreboard" id="scoreboard"></div>
   <div class="board-wrapper">
@@ -542,7 +545,7 @@ const wheelSegments = [
   {label:"$350",t:"cash",v:350,bg:"#00CED1",fg:"#000"},{label:"👻 BOO!",t:"scare",bg:"#1a0030",fg:"#39FF14"},
   {label:"$550",t:"cash",v:550,bg:"#FF4500",fg:"#fff"},{label:"$750",t:"cash",v:750,bg:"#0FF0FC",fg:"#000"},
   {label:"🥷 STEAL",t:"steal",bg:"#222",fg:"#FFFF00"},{label:"$900",t:"cash",v:900,bg:"#ADFF2F",fg:"#000"},
-  {label:"$650",t:"cash",v:650,bg:"#FF69B4",fg:"#000"},{label:"💀 BANKRUPT",t:"bankrupt",bg:"#111",fg:"#FF073A"},
+  {label:"$650",t:"cash",v:650,bg:"#FF69B4",fg:"#000"},{label:"👻 BOO!",t:"scare",bg:"#1a0030",fg:"#39FF14"},
   {label:"$500",t:"cash",v:500,bg:"#7FFF00",fg:"#000"},{label:"⚡ 2X",t:"double",bg:"#0040ff",fg:"#FFFF00"},
   {label:"🎁 MYSTERY",t:"mystery",bg:"#DA70D6",fg:"#000"},{label:"😵 LOSE TURN",t:"lose",bg:"#eee",fg:"#222"},
 ];
@@ -730,6 +733,7 @@ function beginPick(v,label){spinValue=v; show('spinResultValue',money(v)); show(
 const SCARE_IMGS=['angler','moth','owl'].map(n=>{const i=new Image(); i.src='wheel-of-levi/scare-'+n+'.jpg'; return i;});
 let lastScare=null;
 function jumpscare(){
+  if(pranking){later(jumpscare,400);return;}   // let a secret-button scare finish first
   if(!cfg.scares){SFX.buzz(); toast('👻 BOO!','A ghost took your turn.'); later(()=>loseTurn(),1900); return;}
   show('spinResultValue','...'); show('spinResultLabel','Did the lights just flicker?');
   $('blackout').classList.add('on'); SFX.dread();          // lights go out first
@@ -741,6 +745,20 @@ function jumpscare(){
   },1050);
   later(()=>show('scareText','jk jk. You lose a turn tho.'),1950);
   later(()=>{hide('scareOverlay'); $('blackout').classList.remove('on'); loseTurn();},3200);
+}
+// The secret corner button. Plays the scare on demand, ignores the Jumpscares toggle, and leaves the game untouched.
+let pranking=false;
+function prankScare(){
+  if(pranking||isOpen('scareOverlay')||$('blackout').classList.contains('on'))return; pranking=true;
+  $('blackout').classList.add('on'); SFX.dread();
+  setTimeout(()=>{
+    let ready=SCARE_IMGS.filter(i=>i.complete&&i.naturalWidth>0); if(ready.length>1)ready=ready.filter(i=>i!==lastScare);
+    const pick=ready.length?rnd(ready):null; lastScare=pick;
+    $('scareOverlay').classList.toggle('has-img',!!pick); if(pick)$('scareImg').src=pick.src; else $('scareFace').textContent=rnd(['👁️👄👁️','👹','💀']);
+    show('scareText',''); open('scareOverlay'); SFX.scare(); shake();
+  },1050);
+  setTimeout(()=>show('scareText','Gotcha.'),1950);
+  setTimeout(()=>{hide('scareOverlay'); $('blackout').classList.remove('on'); pranking=false;},3000);
 }
 let mysteryOpen=false;
 function openMystery(){
