@@ -165,17 +165,21 @@ body.shake{animation:shake .5s;}
 @keyframes fall{to{transform:translateY(115vh) rotate(540deg);}}
 
 /* ═══ CARDS ═══ */
-.card{--rc:#CFC8E6;font-size:16px;width:13.5em;height:19em;border-radius:1.2em;border:.25em solid var(--ink);background:var(--paper);color:var(--ink);
+.card{--rc:#CFC8E6;font-size:16px;width:13.5em;height:20.6em;border-radius:1.2em;border:.25em solid var(--ink);background:var(--paper);color:var(--ink);
   box-shadow:0 .45em 0 var(--ink);display:flex;flex-direction:column;align-items:center;padding:.6em;position:relative;overflow:hidden;flex-shrink:0;text-align:center;}
 .card.mini{font-size:8.5px;cursor:pointer;transition:transform .15s;}
 .card.mini:hover{transform:translateY(-.5em) rotate(-2deg);}
 .card.r-rare{--rc:var(--sky);}.card.r-epic{--rc:var(--grape);}.card.r-legendary{--rc:var(--sun);}.card.r-mythic{--rc:var(--coral);}
 .card .rar{font-family:var(--f-d);font-size:.85em;background:var(--rc);border:.16em solid var(--ink);border-radius:99em;padding:.1em 1em;text-transform:capitalize;}
-.card .art{position:relative;width:100%;height:9em;margin:.5em 0 .3em;border-radius:.8em;border:.2em solid var(--ink);background:var(--rc);}
+.card .art{position:relative;width:100%;aspect-ratio:1;margin:.45em 0 .2em;border-radius:.8em;border:.2em solid var(--ink);background:var(--rc);overflow:hidden;flex-shrink:0;}
+.card .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;}
+.card .art.has-img img{display:block;}
+.card .art.has-img span{display:none;}
+.card.r-legendary,.card.r-mythic{background:linear-gradient(160deg,var(--paper) 55%,var(--rc));}
 .card .art span{position:absolute;line-height:1;}
 .card .art .e1{font-size:5.6em;left:50%;top:50%;transform:translate(-62%,-50%);}
 .card .art .e2{font-size:3.6em;left:50%;top:50%;transform:translate(8%,-8%) rotate(12deg);}
-.card .cname{font-family:var(--f-d);font-size:1.35em;line-height:1.05;flex:1;display:flex;align-items:center;}
+.card .cname{font-family:var(--f-d);font-size:1.25em;line-height:1.05;flex:1;display:flex;align-items:center;}
 .card .aura{font-size:.8em;font-weight:900;color:#5b5380;}
 .card .tag{position:absolute;top:.7em;right:-2.4em;transform:rotate(40deg);background:var(--coral);color:#fff;font-family:var(--f-d);font-size:.8em;padding:.1em 2.8em;border:.15em solid var(--ink);}
 .card.shiny::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.7) 45%,rgba(61,169,252,.35) 50%,rgba(255,84,112,.35) 55%,transparent 70%);
@@ -188,6 +192,14 @@ body.shake{animation:shake .5s;}
 .card.locked .aura{color:var(--line);}
 .card.flip{animation:cardFlip .8s cubic-bezier(.2,1.3,.4,1);}
 @keyframes cardFlip{0%{transform:rotateY(180deg) scale(.2);opacity:0;}60%{transform:rotateY(-12deg) scale(1.12);opacity:1;}100%{transform:none;}}
+.card.big{font-size:min(25px,5.4vw,3.4vh);}
+#lightbox{z-index:3800;background:rgba(14,8,40,.9);}
+.lb-row{display:flex;align-items:center;justify-content:center;gap:18px;}
+.lb-arrow{width:54px;height:54px;border-radius:50%;background:var(--paper);color:var(--ink);font-family:var(--f-d);font-size:1.6em;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);cursor:pointer;flex-shrink:0;}
+.lb-arrow:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+.lb-info{margin:20px 0 14px;color:#fff;font-size:1.05em;line-height:1.5;max-width:460px;}
+.lb-info small{display:block;color:var(--dim);font-size:.85em;}
+@media (max-width:600px){.lb-row{gap:6px;}.lb-arrow{width:42px;height:42px;font-size:1.2em;}}
 .vault-grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:900px;margin:16px auto;}
 .vault-count{font-family:var(--f-d);color:#fff;font-size:1.2em;margin-top:10px;}
 .results-list{margin:16px 0;display:grid;gap:10px;width:100%;max-width:520px;}
@@ -312,6 +324,7 @@ body.shake{animation:shake .5s;}
   <h1 class="rainbow" style="margin-top:10px">Card vault</h1>
   <div class="vault-count" id="vaultCount"></div>
   <div class="hint" style="margin:6px 0 0">Solve puzzles to drop cards. Bigger round cash = rarer cards. Beat the Final Boss for the best ones.</div>
+  <div class="row" id="vaultFilters" style="margin:14px 0 0"></div>
   <div class="vault-grid" id="vaultGrid"></div>
   <button class="big-btn alt" onclick="hide('vaultOverlay')">Back</button>
 </div>
@@ -321,6 +334,15 @@ body.shake{animation:shake .5s;}
   <div class="results-list" id="resList"></div>
   <div class="vault-grid" id="resCards"></div>
   <div class="btn-row"><button class="big-btn" onclick="playAgain()">Run it back!</button><button class="big-btn alt" onclick="openVault()">Card vault</button><button class="big-btn alt" onclick="toSetup()">Menu</button></div>
+</div>
+<div class="overlay" id="lightbox" onclick="if(event.target===this||event.target.classList.contains('lb-row'))hide('lightbox')">
+  <div class="lb-row">
+    <button class="lb-arrow" onclick="lbStep(-1)" aria-label="Previous card">‹</button>
+    <div id="lbSlot" style="perspective:900px"></div>
+    <button class="lb-arrow" onclick="lbStep(1)" aria-label="Next card">›</button>
+  </div>
+  <div class="lb-info" id="lbInfo"></div>
+  <button class="big-btn alt" onclick="hide('lightbox')">Close</button>
 </div>
 <div class="toast" id="toast"><div class="toast-big" id="toastBig"></div><div class="toast-sub" id="toastSub"></div></div>
 
@@ -859,12 +881,16 @@ function rollCard(earn,bossWin){
   return {card,shiny:Math.random()<.07};
 }
 function grantCard(p,c){
-  c.isNew=!vault.cards[c.card.id]; const v=vault.cards[c.card.id]||{n:0,shiny:false}; v.n++; v.shiny=v.shiny||c.shiny; vault.cards[c.card.id]=v;
+  c.isNew=!vault.cards[c.card.id]; const v=vault.cards[c.card.id]||{n:0,shiny:false}; v.n++; v.shiny=v.shiny||c.shiny;
+  v.by=v.by||{}; v.by[p.name]=(v.by[p.name]||0)+1; if(!v.first)v.first={name:p.name,t:Date.now()};   // who pulled it, and who got there first
+  vault.cards[c.card.id]=v;
   p.cards.push(c); saveVault(); updateScoreboard();
 }
 function cardEl(card,opts={}){
-  const d=el('div',`card r-${card.r}`+(opts.mini?' mini':'')+(opts.shiny?' shiny':'')+(opts.locked?' locked':''));
+  const d=el('div',`card r-${card.r}`+(opts.mini?' mini':'')+(opts.big?' big':'')+(opts.shiny?' shiny':'')+(opts.locked?' locked':''));
   const art=el('div','art'); art.append(el('span','e1',card.e1),el('span','e2',card.e2));
+  // Real art lives in wheel-of-levi/cards/. Locked cards stay as emoji silhouettes; a missing image falls back to emoji too.
+  if(!opts.locked){const im=new Image(); im.alt=card.name; im.onload=()=>art.classList.add('has-img'); im.src='wheel-of-levi/cards/card-'+String(card.id).padStart(2,'0')+'.jpg'; art.appendChild(im);}
   const a=RAR[card.r].aura, aura=a[0]+((card.id*977)%(a[1]-a[0]+1));
   d.append(el('div','rar',(opts.shiny?'✨ shiny ':'')+card.r),art,el('div','cname',opts.locked?'? ? ?':card.name),el('div','aura',opts.locked?'Aura ???':'Aura '+aura.toLocaleString()));
   if(opts.isNew)d.appendChild(el('div','tag','NEW!')); if(opts.count>1)d.appendChild(el('div','aura','×'+opts.count));
@@ -877,16 +903,41 @@ function showCard(c,sub,btn,fn){
   if(big){SFX.legend(); rain(['👑','💎','🔥','⭐'],50); shake();} else SFX.card();
   $('cardBtn').textContent=btn||'Sweet!'; $('cardBtn').onclick=()=>{SFX.click(); hide('cardOverlay'); if(fn)fn();}; open('cardOverlay');
 }
-function openVault(){
-  SFX.click(); const g=$('vaultGrid'); g.textContent='';
-  const order=['mythic','legendary','epic','rare','common'];
-  [...CARDS].sort((a,b)=>order.indexOf(a.r)-order.indexOf(b.r)).forEach(c=>{
-    const v=vault.cards[c.id], ce=cardEl(c,{mini:true,locked:!v,shiny:v&&v.shiny,count:v?v.n:0});
-    if(v)ce.onclick=()=>showCard({card:c,shiny:v.shiny},`You own ${v.n} of these`,'Back');
+const RAR_ORDER=['mythic','legendary','epic','rare','common'];
+const vaultOrder=()=>[...CARDS].sort((a,b)=>RAR_ORDER.indexOf(a.r)-RAR_ORDER.indexOf(b.r));
+let vaultWho=null;   // null = everyone, otherwise a player name
+const pulls=(c,who)=>{const v=vault.cards[c.id]; if(!v)return 0; return who?((v.by||{})[who]||0):v.n;};
+function openVault(){SFX.click(); vaultWho=null; renderVault(); open('vaultOverlay');}
+function renderVault(){
+  const names=[...new Set(Object.values(vault.cards).flatMap(v=>Object.keys(v.by||{})))].sort();
+  const f=$('vaultFilters'); f.textContent='';
+  if(names.length>1)[null,...names].forEach(n=>{const b=el('button','chip'+(n===vaultWho?' on':''),n||'Everyone'); b.onclick=()=>{vaultWho=n; SFX.click(); renderVault();}; f.appendChild(b);});
+  const g=$('vaultGrid'); g.textContent=''; let have=0;
+  vaultOrder().forEach(c=>{
+    const n=pulls(c,vaultWho), v=vault.cards[c.id]; if(n)have++;
+    const ce=cardEl(c,{mini:true,locked:!n,shiny:n&&v.shiny,count:n});
+    if(n)ce.onclick=()=>openLightbox(c.id);
     g.appendChild(ce);
   });
-  show('vaultCount',`${ownedCount()} of ${CARDS.length} collected, rank ${rankFor(vault.lifetime)}`); open('vaultOverlay');
+  show('vaultCount',`${vaultWho?vaultWho+': ':''}${have} of ${CARDS.length} collected`+(vaultWho?'':`, rank ${rankFor(vault.lifetime)}`));
 }
+
+/* ═══ LIGHTBOX ═══ */
+let lbList=[], lbIdx=0;
+function openLightbox(id){
+  lbList=vaultOrder().filter(c=>pulls(c,isOpen('vaultOverlay')?vaultWho:null)); lbIdx=Math.max(0,lbList.findIndex(c=>c.id===id));
+  if(!lbList.length)return; SFX.click(); renderLightbox(); open('lightbox');
+}
+function renderLightbox(){
+  const c=lbList[lbIdx], v=vault.cards[c.id], slot=$('lbSlot'); slot.textContent='';
+  const ce=cardEl(c,{big:true,shiny:v.shiny}); ce.classList.add('flip'); slot.appendChild(ce);
+  const by=Object.entries(v.by||{}).sort((a,b)=>b[1]-a[1]).map(([n,k])=>k>1?`${n} ×${k}`:n);
+  const info=$('lbInfo'); info.textContent='';
+  info.append(by.length?'Pulled by '+by.join(', '):`Pulled ${v.n} time${v.n===1?'':'s'}, before names were tracked`);
+  if(v.first)info.appendChild(el('small','',`First pulled by ${v.first.name} on ${new Date(v.first.t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}`));
+  info.appendChild(el('small','',`Card ${lbIdx+1} of ${lbList.length}`));
+}
+function lbStep(d){if(lbList.length<2)return; lbIdx=(lbIdx+d+lbList.length)%lbList.length; SFX.click(); renderLightbox();}
 
 /* ═══ FINAL BOSS ═══ */
 function startBoss(){
@@ -942,7 +993,7 @@ function showResults(){
   show('resSub',newRank!==oldRank?`RANK UP! You are now: ${newRank}`:`Rank ${newRank}, best game ${money(vault.best)}`);
   const list=$('resList'); list.textContent='';
   sorted.forEach((p,i)=>{const r=el('div','res-row'+(i===0?' first':'')); r.append(el('span','',['🥇','🥈','🥉','4️⃣','5️⃣'][i]),el('span','n',p.avatar+' '+p.name),el('span','s',money(p.total))); list.appendChild(r);});
-  const rc=$('resCards'); rc.textContent=''; players.forEach(p=>p.cards.forEach(c=>rc.appendChild(cardEl(c.card,{mini:true,shiny:c.shiny,isNew:c.isNew}))));
+  const rc=$('resCards'); rc.textContent=''; players.forEach(p=>p.cards.forEach(c=>{const ce=cardEl(c.card,{mini:true,shiny:c.shiny,isNew:c.isNew}); ce.onclick=()=>openLightbox(c.card.id); rc.appendChild(ce);}));
   SFX.win(); rain(['🎉','🏆','⭐'],50); open('resultsOverlay');
 }
 
@@ -950,6 +1001,7 @@ function showResults(){
 $('solveInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitSolve(); if(e.key==='Escape')closeSolve();});
 $('bossInput').addEventListener('keydown',e=>{if(e.key==='Enter')bossGuess();});
 document.addEventListener('keydown',e=>{
+  if(isOpen('lightbox')){if(e.key==='Escape')hide('lightbox'); if(e.key==='ArrowLeft')lbStep(-1); if(e.key==='ArrowRight')lbStep(1); return;}
   if(e.target.tagName==='INPUT'||!$('gameScreen').classList.contains('active'))return;
   if(['roundOverlay','cardOverlay'].some(isOpen)){if(e.key==='Enter'){e.preventDefault(); $(isOpen('roundOverlay')?'roundBtn':'cardBtn').click();} return;}
   if(isOpen('mysteryOverlay')){if(e.key==='Enter'||e.key===' '){e.preventDefault(); openMystery();} return;}
