@@ -146,7 +146,18 @@ body.shake{animation:shake .5s;}
 .toast-sub{font-size:1em;color:#5b5380;margin-top:4px;}
 #mysteryBox{font-size:8em;cursor:pointer;animation:wiggle .5s infinite;user-select:none;}
 @keyframes wiggle{0%,100%{transform:rotate(-7deg) scale(1);}50%{transform:rotate(7deg) scale(1.08);}}
-#scareOverlay{background:#000;z-index:5000;}
+#scareOverlay{background:#000;z-index:5000;padding:0;overflow:hidden;}
+#scareImg{display:none;width:min(100vw,100vh);height:min(100vw,100vh);object-fit:cover;
+  -webkit-mask-image:radial-gradient(circle,#000 55%,transparent 72%);mask-image:radial-gradient(circle,#000 55%,transparent 72%);
+  animation:lunge .22s cubic-bezier(.2,1.4,.4,1) forwards,jitter .09s .22s infinite;}
+#scareOverlay.has-img #scareImg{display:block;}
+#scareOverlay.has-img .face{display:none;}
+#scareOverlay.has-img .jk{position:absolute;left:0;right:0;bottom:7%;text-shadow:0 3px 0 #000,0 0 18px #000;}
+@keyframes lunge{0%{transform:scale(.2);filter:brightness(.15);}70%{transform:scale(1.22);filter:none;}100%{transform:scale(1.1);}}
+@keyframes jitter{0%,100%{transform:scale(1.1) translate(0,0);}25%{transform:scale(1.1) translate(-7px,4px);}50%{transform:scale(1.12) translate(6px,-5px);}75%{transform:scale(1.1) translate(-4px,-6px);}}
+#blackout{position:fixed;inset:0;background:#000;z-index:4900;opacity:0;pointer-events:none;}
+#blackout.on{animation:lightsOut 1s forwards;}
+@keyframes lightsOut{0%{opacity:0;}18%{opacity:.7;}30%{opacity:.15;}58%{opacity:.88;}70%{opacity:.45;}100%{opacity:1;}}
 #scareOverlay .face{font-size:min(46vw,46vh);line-height:1;animation:scareIn .25s cubic-bezier(.2,2,.4,1);}
 #scareOverlay .jk{font-family:var(--f-d);color:var(--coral);font-size:1.9em;margin-top:10px;}
 @keyframes scareIn{0%{transform:scale(.05);}100%{transform:scale(1);}}
@@ -186,7 +197,7 @@ body.shake{animation:shake .5s;}
 .res-row .s{font-family:var(--f-d);font-size:1.2em;color:var(--mint);}
 .res-row.first .s{color:var(--ink);}
 @media (max-width:600px){.corner-btns{position:absolute;}.board-row{gap:3px;margin-bottom:4px;}.puzzle-board{padding:24px 4px 14px;border-radius:18px;}.tile.letter{border-width:2px;}.game-header{padding:58px 8px 4px;}.setup-box{padding:18px;}}
-@media (prefers-reduced-motion:reduce){body.shake,.rain,#mysteryBox{animation:none;}}
+@media (prefers-reduced-motion:reduce){body.shake,.rain,#mysteryBox,#scareImg{animation:none;}#blackout.on{animation:none;opacity:1;}}
 </style>
 </head>
 <body>
@@ -289,7 +300,8 @@ body.shake{animation:shake .5s;}
   <div id="mysteryBox" onclick="openMystery()">🎁</div>
   <div class="sub" id="mysteryText">Tap it. What could go wrong?</div>
 </div>
-<div class="overlay" id="scareOverlay"><div class="face" id="scareFace">👁️👄👁️</div><div class="jk" id="scareText"></div></div>
+<div id="blackout"></div>
+<div class="overlay" id="scareOverlay"><img id="scareImg" alt=""><div class="face" id="scareFace">👁️👄👁️</div><div class="jk" id="scareText"></div></div>
 <div class="overlay" id="cardOverlay" style="z-index:3600">
   <h1 class="rainbow" id="cardTitle">Card drop!</h1>
   <div class="sub" id="cardSub"></div>
@@ -571,7 +583,8 @@ const SFX = {
   card:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.09,i*.07)),
   legend:()=>[523,659,784,1047,1319,1568,2093].forEach((f,i)=>{tone(f,.4,'sawtooth',.05,i*.09); tone(f*1.5,.4,'sine',.05,i*.09);}),
   mystery:()=>[880,1175,1480,1760].forEach((f,i)=>tone(f,.12,'sine',.08,i*.08)),
-  scare:()=>{noise(.7,.22); tone(90,.7,'sawtooth',.16,0,45); tone(1400,.5,'square',.05,0,300);},
+  scare:()=>{noise(1,.24); tone(240,.9,'sawtooth',.15,0,980); tone(251,.9,'sawtooth',.12,0,1040); tone(1900,.8,'square',.05,0,700); tone(70,1,'sawtooth',.16,0,40);},
+  dread:()=>{tone(55,1,'sawtooth',.09); tone(58,1,'sine',.1); [0.18,0.58].forEach(t=>noise(.06,.12,t));},
   six7:()=>[[660,0],[660,.12],[880,.24],[660,.42],[880,.54],[1320,.66]].forEach(x=>tone(x[0],.11,'square',.08,x[1])),
   steal:()=>{tone(300,.12,'square',.07); tone(450,.12,'square',.07,.1); tone(700,.2,'square',.07,.2);},
   boss:()=>[196,185,175,165].forEach((f,i)=>tone(f,.4,'sawtooth',.1,i*.35)),
@@ -628,7 +641,7 @@ function startGame(){
 }
 function resetGame(){used=[]; round=0; players.forEach(p=>{p.total=0;p.round=0;p.cards=[];}); startRound();}
 function playAgain(){hide('resultsOverlay'); resetGame();}
-function toSetup(){epoch++; stopBossTimer(); ['resultsOverlay','roundOverlay'].forEach(hide); $('gameScreen').classList.remove('active'); $('setupScreen').classList.remove('hidden'); updateRankLine();}
+function toSetup(){epoch++; hide('scareOverlay'); $('blackout').classList.remove('on'); stopBossTimer(); ['resultsOverlay','roundOverlay'].forEach(hide); $('gameScreen').classList.remove('active'); $('setupScreen').classList.remove('hidden'); updateRankLine();}
 
 /* ═══ WHEEL ═══ */
 const canvas=$('wheelCanvas'), ctx=canvas.getContext('2d'), W=canvas.width, CX=W/2, R=W/2-22;
@@ -689,11 +702,21 @@ function land(seg){
   }
 }
 function beginPick(v,label){spinValue=v; show('spinResultValue',money(v)); show('spinResultLabel',label); showPicker('consonant');}
+// Jumpscare art lives next to this file in wheel-of-levi/. If an image is missing, the scare falls back to an emoji face.
+const SCARE_IMGS=['angler','moth','owl'].map(n=>{const i=new Image(); i.src='wheel-of-levi/scare-'+n+'.jpg'; return i;});
+let lastScare=null;
 function jumpscare(){
   if(!cfg.scares){SFX.buzz(); toast('👻 BOO!','A ghost took your turn.'); later(()=>loseTurn(),1900); return;}
-  $('scareFace').textContent=rnd(['👁️👄👁️','🤡','👹','💀','🫣']); show('scareText',''); open('scareOverlay'); SFX.scare(); shake();
-  later(()=>show('scareText','jk jk. You lose a turn tho.'),650);
-  later(()=>{hide('scareOverlay'); loseTurn();},1900);
+  show('spinResultValue','...'); show('spinResultLabel','Did the lights just flicker?');
+  $('blackout').classList.add('on'); SFX.dread();          // lights go out first
+  later(()=>{
+    let ready=SCARE_IMGS.filter(i=>i.complete&&i.naturalWidth>0); if(ready.length>1)ready=ready.filter(i=>i!==lastScare);
+    const pick=ready.length?rnd(ready):null; lastScare=pick;
+    $('scareOverlay').classList.toggle('has-img',!!pick); if(pick)$('scareImg').src=pick.src; else $('scareFace').textContent=rnd(['👁️👄👁️','👹','💀']);
+    show('scareText',''); open('scareOverlay'); SFX.scare(); shake();
+  },1050);
+  later(()=>show('scareText','jk jk. You lose a turn tho.'),1950);
+  later(()=>{hide('scareOverlay'); $('blackout').classList.remove('on'); loseTurn();},3200);
 }
 let mysteryOpen=false;
 function openMystery(){
