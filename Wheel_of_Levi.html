@@ -690,11 +690,25 @@ function buildWheelImage(){
 }
 function drawWheel(a=0){ctx.clearRect(0,0,W,W); if(!wheelImg)buildWheelImage(); ctx.save(); ctx.translate(CX,CX); ctx.rotate(a); ctx.drawImage(wheelImg,-CX,-CX); ctx.restore();}
 function segAt(a){const n=wheelSegments.length, arc=2*Math.PI/n, pa=((2*Math.PI)-(a%(2*Math.PI)))%(2*Math.PI); return Math.floor(pa/arc)%n;}
+/* Bankrupt protection. The wheel never lands on Bankrupt when:
+     - it is one of a player's first two spins of the round,
+     - that player already went bankrupt this round,
+     - anyone went bankrupt in the last four spins.
+   Outside those cases, half of the remaining Bankrupt landings are quietly re-rolled too. */
+let spinCount=0, lastBankrupt=-99;
+function bankruptBlocked(p){return p.spins<=2||p.bankrupted||spinCount-lastBankrupt<=4||Math.random()<.5;}
+function pickSpinTarget(start,p){
+  let target, tries=0;
+  do{target=start+(5+Math.random()*4)*2*Math.PI+Math.random()*2*Math.PI;}
+  while(wheelSegments[segAt(target)].t==='bankrupt'&&bankruptBlocked(p)&&++tries<30);
+  return target;
+}
 function spinWheel(){
   if(isSpinning||phase!=='idle'||$('btnSpin').disabled)return;
   isSpinning=true; phase='spinning'; disableActions(); show('spinResultValue',''); show('spinResultLabel','Spinning...');
   
-  const start=wheelAngle, target=start+(5+Math.random()*4)*2*Math.PI+Math.random()*2*Math.PI, t0=performance.now(), dur=4200+Math.random()*1500, e0=epoch;
+  const pl=P(); pl.spins=(pl.spins||0)+1; spinCount++;
+  const start=wheelAngle, target=pickSpinTarget(start,pl), t0=performance.now(), dur=4200+Math.random()*1500, e0=epoch;
   let lastSeg=segAt(start), kick=0, lastTick=0; const ptr=$('wheelPointer');
   function anim(now){
     if(e0!==epoch){isSpinning=false; ptr.style.transform=''; return;}
@@ -713,7 +727,7 @@ function land(seg){
   switch(seg.t){
     case 'cash': if(seg.v>=2500){rain(['💎'],24); SFX.card();} beginPick(seg.v,'per consonant — pick a letter!'); break;
     case 'bankrupt':
-      SFX.bankrupt(); shake(); show('spinResultValue','💀 BANKRUPT!'); show('spinResultLabel','Round cash: gone.');
+      p.bankrupted=true; lastBankrupt=spinCount; SFX.bankrupt(); shake(); show('spinResultValue','💀 BANKRUPT!'); show('spinResultLabel','Round cash: gone.');
       toast('💀 BANKRUPT!',`${p.name} loses ${money(p.round)}. ${rnd(MISS_WORDS)}`,2000); p.round=0; updateScoreboard(); later(()=>loseTurn(),2100); break;
     case 'lose': SFX.buzz(); show('spinResultValue','😵 LOSE A TURN'); toast('😵 LOSE A TURN','Oof!'); later(()=>loseTurn(),1900); break;
     case 'scare': jumpscare(); break;
@@ -842,7 +856,7 @@ function nextPuzzle(){
 }
 function startRound(){
   epoch++; round++; revealed.clear(); guessed.clear(); results={}; spinValue=0; streak=0; doubleArmed=false; boss=null;
-  players.forEach(p=>{p.round=0;p.hearts=HEARTS;}); cur=(round-1)%players.length; puzzle=nextPuzzle();
+  players.forEach(p=>{p.round=0;p.hearts=HEARTS;p.spins=0;p.bankrupted=false;}); cur=(round-1)%players.length; puzzle=nextPuzzle();
   $('puzzleBoard').classList.remove('boss'); hide('bossPanel'); $('actionButtons').style.display=''; $('gameControls').style.display='';
   show('categoryLabel',CATS[puzzle.c].label); show('roundBadge',`Round ${round} of ${cfg.rounds}`); show('spinResultValue',''); show('spinResultLabel','');
   renderBoard(); updateUsed(); updateStreak(); enableActions();
