@@ -4,7 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🎡 Wheel of Levi! — Level 9 Edition</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@900&family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#1D1448">
+<link rel="manifest" href="wheel-of-levi/manifest.json">
+<link rel="icon" href="wheel-of-levi/icon-192.png">
+<link rel="apple-touch-icon" href="wheel-of-levi/icon-192.png">
+<style id="gameFonts">/* fonts are stored in the repo so the game works offline */
+@font-face{font-family:'Unbounded';font-weight:900;font-display:swap;src:url(wheel-of-levi/fonts/unbounded-latin-900-normal.woff2) format('woff2');}
+@font-face{font-family:'Lilita One';font-weight:400;font-display:swap;src:url(wheel-of-levi/fonts/lilita-one-latin-400-normal.woff2) format('woff2');}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(wheel-of-levi/fonts/nunito-latin-700-normal.woff2) format('woff2');}
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(wheel-of-levi/fonts/nunito-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:'Nunito';font-weight:900;font-display:swap;src:url(wheel-of-levi/fonts/nunito-latin-900-normal.woff2) format('woff2');}
+</style>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{
@@ -45,6 +55,7 @@ body.shake{animation:shake .5s;}
 .setup-subtitle{font-family:var(--f-d);font-size:clamp(1.1em,3vw,1.5em);color:var(--ink);background:var(--mint);border:3px solid var(--ink);border-radius:999px;padding:4px 20px;margin:22px 0 10px;display:inline-block;}
 .rank-line{font-size:.92em;color:var(--dim);margin-bottom:22px;}
 .rank-line b{color:#fff;font-weight:900;}
+.offline-line{font-size:.85em;color:var(--mint);margin-top:6px;min-height:1.2em;}
 .setup-box{background:var(--panel);border:4px solid var(--ink);border-radius:28px;padding:26px;max-width:640px;width:100%;box-shadow:0 10px 0 var(--ink);}
 .setup-label{font-family:var(--f-d);font-size:1.3em;color:#fff;margin:4px 0 12px;}
 .row{display:flex;gap:10px;justify-content:center;margin-bottom:20px;flex-wrap:wrap;}
@@ -282,6 +293,7 @@ body.shake{animation:shake .5s;}
     <h1 class="logo"><span class="logo-top">Wheel of</span><span class="logo-main">Levi!</span></h1>
     <div class="setup-subtitle">Level 9 unlocked 🎂</div>
     <div class="rank-line" id="rankLine"></div>
+    <div class="offline-line" id="offlineLine"></div>
   </div>
   <div class="setup-box">
     <div class="setup-two">
@@ -1108,6 +1120,22 @@ document.addEventListener('keydown',e=>{
 });
 
 initSetup(); buildWheelImage(); drawWheel();
+
+/* ═══ OFFLINE ═══ Saves the game on this device so it plays with no connection (see wheel-of-levi-sw.js). */
+async function checkOffline(){
+  try{
+    const need=['wheel-of-levi/cards/card-35.jpg','wheel-of-levi/scare-owl.jpg','wheel-of-levi/fonts/unbounded-latin-900-normal.woff2'];
+    const got=await Promise.all(need.map(u=>caches.match(new URL(u,location.href).href)));
+    if(got.every(Boolean)){show('offlineLine','✓ Saved on this device. Plays with no internet.'); return true;}
+  }catch(e){}
+  return false;
+}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  try{
+    navigator.serviceWorker.register('wheel-of-levi-sw.js',{scope:'./Wheel_of_Levi.html'}).catch(()=>{});
+    (async()=>{for(let i=0;i<40;i++){if(await checkOffline())return; await new Promise(r=>setTimeout(r,1500));}})();
+  }catch(e){}
+}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{buildWheelImage(); drawWheel(wheelAngle);});
 </script>
 </body>
