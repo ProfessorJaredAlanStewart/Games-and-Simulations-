@@ -67,6 +67,8 @@ body.shake{animation:shake .5s;}
 .player-card .pscore.pop{animation:pop .4s;}
 @keyframes pop{50%{transform:scale(1.35);}}
 .player-card .sub{font-size:.76em;}
+.player-card .round{display:inline-block;font-size:.82em;font-weight:900;color:var(--ink);background:var(--mint);border:2px solid var(--ink);border-radius:999px;padding:0 10px;margin:3px 0 2px;}
+.player-card .round.pop{animation:pop .4s;}
 .player-card.active{background:var(--paper);color:#5b5380;transform:translateY(-4px) rotate(-1.5deg);box-shadow:0 7px 0 var(--ink);}
 .player-card.active .pname,.player-card.active .pscore{color:var(--ink);}
 .board-wrapper{max-width:980px;margin:10px auto;padding:0 10px;}
@@ -863,8 +865,9 @@ function updateScoreboard(pop){
   const sb=$('scoreboard'); sb.textContent='';
   players.forEach((p,i)=>{
     const c=el('div','player-card'+(i===cur?' active':''));
-    c.append(el('div','pname',p.avatar+' '+p.name), el('div','pscore'+(pop&&i===cur?' pop':''),money(p.round)),
-      el('div','sub',`Bank ${money(p.total)}   🃏 ${p.cards.length}`));
+    // Big number = money banked across the whole game. The pill under it = cash at stake this round.
+    c.append(el('div','pname',p.avatar+' '+p.name), el('div','pscore'+(pop&&i===cur?' pop':''),money(p.total)),
+      el('div','round'+(pop&&i===cur?' pop':''),`This round ${money(p.round)}`), el('div','sub',`🃏 ${p.cards.length} card${p.cards.length===1?'':'s'}`));
     if(solo())c.appendChild(el('div','sub','❤️'.repeat(Math.max(p.hearts,0))+'🖤'.repeat(HEARTS-Math.max(p.hearts,0))));
     sb.appendChild(c);
   });
