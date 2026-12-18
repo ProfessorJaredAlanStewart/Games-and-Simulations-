@@ -1,0 +1,28 @@
+{
+  "name": "Wheel of Levi!",
+  "short_name": "Wheel of Levi",
+  "start_url": "../Wheel_of_Levi.html",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#1D1448",
+  "theme_color": "#1D1448",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
