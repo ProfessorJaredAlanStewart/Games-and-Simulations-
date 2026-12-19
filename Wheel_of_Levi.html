@@ -106,6 +106,8 @@ body.shake{animation:shake .5s;}
 .tile.letter.revealed{background:var(--paper);color:var(--ink);animation:tileFlip .45s ease-out;}
 .tile.letter.sad{background:#FFD3DA;color:#B3123A;}
 @keyframes tileFlip{0%{transform:rotateX(90deg) scale(.8);}60%{transform:rotateX(-8deg) scale(1.1);}100%{transform:none;}}
+.hint-line{display:none;text-align:center;font-size:1.05em;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:5px 14px;margin:10px auto 0;width:fit-content;max-width:100%;}
+.hint-line.on{display:block;animation:pop .35s;}
 .used-bar{max-width:980px;margin:14px auto 0;padding:0 10px;}
 .used-inner{display:flex;align-items:center;gap:6px;padding:4px 6px;flex-wrap:wrap;min-height:36px;justify-content:center;}
 .used-label{font-size:.85em;color:var(--dim);margin-right:4px;}
@@ -163,7 +165,7 @@ body.shake{animation:shake .5s;}
 @keyframes roundPop{0%{transform:scale(.4) rotate(-8deg);opacity:0;}100%{transform:none;opacity:1;}}
 .overlay .sub{font-family:var(--f-d);color:#fff;font-size:1.4em;margin-top:12px;}
 .overlay .hint{color:var(--dim);font-size:1.05em;margin:10px 0 24px;max-width:520px;line-height:1.4;}
-.toast{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%) scale(0) rotate(-2deg);background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:24px;padding:20px 34px;
+.toast{width:max-content;position:fixed;top:42%;left:50%;transform:translate(-50%,-50%) scale(0) rotate(-2deg);background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:24px;padding:20px 34px;
   z-index:2000;text-align:center;transition:transform .3s cubic-bezier(.2,1.6,.4,1);pointer-events:none;box-shadow:0 9px 0 var(--ink);max-width:92vw;}
 .toast.show{transform:translate(-50%,-50%) scale(1) rotate(-2deg);}
 .toast-big{font-family:var(--f-d);font-size:2.3em;line-height:1.1;}
@@ -263,6 +265,8 @@ body.shake{animation:shake .5s;}
   .wheel-container{grid-column:1;grid-row:2 / span 3;align-self:center;justify-self:center;width:min(100%,380px,calc(100vh - 210px));}
   .board-wrapper{grid-column:2;grid-row:2;max-width:none;margin:14px 0 0;padding:0;}
   .puzzle-board{padding:26px 8px 16px;}
+  .hint-line{position:relative;z-index:2;margin:-15px auto 0;padding:3px 14px;font-size:.95em;}
+  .game-screen.active:has(.hint-line.on){--tile:clamp(28px,min(calc((100vw - 560px)/14 - 5px),calc((100vh - 500px)/3.42 - 6px)),54px);}   /* tiles shrink a touch while the hint shows */
   .used-bar{grid-column:2;grid-row:3;max-width:none;margin:8px 0 0;padding:0;}
   .action-panel{grid-column:2;grid-row:4;max-width:none;display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:center;align-content:start;}
   .turn-indicator{text-align:left;margin:0;}
@@ -317,6 +321,7 @@ body.shake{animation:shake .5s;}
   <div class="board-wrapper">
     <div class="category-bar"><div class="category-label" id="categoryLabel"></div></div>
     <div class="puzzle-board" id="puzzleBoard"></div>
+    <div class="hint-line" id="hintLine"></div>
   </div>
   <div class="used-bar"><div class="used-inner" id="usedLettersBar"></div></div>
   <div class="game-lower">
@@ -694,7 +699,20 @@ function rain(emojis,n=36){
     document.body.appendChild(s); setTimeout(()=>s.remove(),4800);}
 }
 let toastTimer=null;
-function toast(big,sub,dur=1700){show('toastBig',big); show('toastSub',sub||''); $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('toast').classList.remove('show'),dur);}
+// Feedback pop-ups stay up long enough to read: about 2.4 s plus a beat per letter, 6 s at most.
+// Any tap or key press after the first half second dismisses one early. On wide screens it sits
+// over the wheel, so the board stays visible while it's up.
+let toastShownAt=0;
+function toast(big,sub,dur=0){
+  show('toastBig',big); show('toastSub',sub||'');
+  const t=$('toast'), wheel=$('wheelBox').getBoundingClientRect();
+  if(innerWidth>=1000&&wheel.width>0){t.style.left=wheel.left+wheel.width/2+'px'; t.style.top=wheel.top+wheel.height/2+'px'; t.style.maxWidth=(wheel.width+80)+'px';}
+  else{t.style.left=t.style.top=t.style.maxWidth='';}
+  const read=Math.min(6000,2400+45*(big.length+(sub||'').length));
+  t.classList.add('show'); toastShownAt=Date.now(); clearTimeout(toastTimer); toastTimer=setTimeout(hideToast,Math.max(dur,read));
+}
+function hideToast(){clearTimeout(toastTimer); $('toast').classList.remove('show');}
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if($('toast').classList.contains('show')&&Date.now()-toastShownAt>500)hideToast();},true));
 
 /* ═══ SETUP ═══ */
 // Remembers who played last time (names, avatars, game length) so nobody retypes them.
@@ -859,7 +877,7 @@ function openMystery(){
   else if(out==='vowel'){const v=rnd(vowelsLeft); box.textContent='🔤'; show('mysteryText',`Free vowel: ${v}!`); SFX.ding(2);
     after=()=>{guessed.add(v); results[v]='hit'; revealLetter(v); updateUsed(); if(isSolved()){later(()=>winRound(),1200);} else beginPick(300,'per consonant — pick a letter!');};}
   else{box.textContent='🥔'; show('mysteryText',"It's... a potato. $50 per letter."); SFX.buzz(); after=()=>beginPick(50,'potato money. Pick a letter.');}
-  later(()=>{hide('mysteryOverlay'); after();},1700);
+  later(()=>{hide('mysteryOverlay'); after();},2800);
 }
 
 /* ═══ LETTERS ═══ */
@@ -930,7 +948,7 @@ function nextPuzzle(){
 function startRound(){
   epoch++; round++; revealed.clear(); guessed.clear(); results={}; spinValue=0; streak=0; doubleArmed=false; boss=null;
   players.forEach(p=>{p.round=0;p.hearts=HEARTS;p.spins=0;p.bankrupted=false;}); cur=(round-1)%players.length; puzzle=nextPuzzle();
-  $('puzzleBoard').classList.remove('boss'); hide('bossPanel'); $('actionButtons').style.display=''; $('gameControls').style.display='';
+  hideHint(); $('puzzleBoard').classList.remove('boss'); hide('bossPanel'); $('actionButtons').style.display=''; $('gameControls').style.display='';
   show('categoryLabel',CATS[puzzle.c].label); show('roundBadge',`Round ${round} of ${cfg.rounds}`); show('spinResultValue',''); show('spinResultLabel','');
   renderBoard(); updateUsed(); updateStreak(); enableActions();
   showRound(`ROUND ${round}`,CATS[puzzle.c].label,'Hint: '+puzzle.h,"Let's gooo!",()=>hide('roundOverlay'));
@@ -961,7 +979,8 @@ function enableActions(){
   $('btnSolve').disabled=false; show('turnName',`${p.avatar} ${p.name}'s Turn!`); updateScoreboard();
 }
 function disableActions(){['btnSpin','btnVowel','btnSolve'].forEach(id=>$(id).disabled=true); hide('letterPicker');}
-function showHint(){if(puzzle&&phase!=='solved')toast('💬 HINT',puzzle.h,2600);}
+function hideHint(){$('hintLine').classList.remove('on'); show('hintLine','');}
+function showHint(){if(!puzzle||phase==='solved')return; SFX.click(); const h=$('hintLine'); show('hintLine','💬 '+puzzle.h); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on');}
 function skipPuzzle(){if(phase!=='idle')return; confirmBox('Skip this one? No points for anyone!',()=>{epoch++; phase='solved'; disableActions(); revealAll(true); toast('⏭ SKIPPED!',puzzle.a,2300); later(afterRound,2600);});}
 function confirmNewGame(){confirmBox('Quit to the menu?',toSetup);}
 function confirmBox(msg,yes){show('confirmMsg',msg); open('confirmOverlay'); $('confirmYes').onclick=()=>{hide('confirmOverlay'); yes();};}
@@ -1005,6 +1024,7 @@ function cardEl(card,opts={}){
   return d;
 }
 function showCard(c,sub,btn,fn){
+  hideToast();
   const big=c.card.r==='legendary'||c.card.r==='mythic';
   show('cardTitle',big?c.card.r[0].toUpperCase()+c.card.r.slice(1)+' pull!!!':c.shiny?'Shiny!':'Card drop!'); show('cardSub',sub||'');
   const slot=$('cardSlot'); slot.textContent=''; const ce=cardEl(c.card,{shiny:c.shiny,isNew:c.isNew}); ce.classList.add('flip'); slot.appendChild(ce);
@@ -1052,7 +1072,7 @@ function startBoss(){
   epoch++; const champ=[...players].sort((a,b)=>b.total-a.total)[0]; cur=players.indexOf(champ);
   puzzle=nextPuzzle(); revealed.clear(); guessed.clear(); results={}; phase='busy'; streak=0; updateStreak();
   boss={cons:3,vow:1,left:BOSS_SECONDS,timer:null};
-  $('puzzleBoard').classList.add('boss'); $('actionButtons').style.display='none'; $('gameControls').style.display='none';
+  hideHint(); $('puzzleBoard').classList.add('boss'); $('actionButtons').style.display='none'; $('gameControls').style.display='none';
   show('categoryLabel','☠️ Final boss: '+CATS[puzzle.c].label); show('roundBadge','Final Boss'); show('turnName',`${champ.avatar} ${champ.name} vs THE BOSS`);
   show('spinResultValue','$5,000'); show('spinResultLabel','+ a guaranteed EPIC-or-better card');
   renderBoard(); updateUsed(); updateScoreboard(); SFX.boss();
