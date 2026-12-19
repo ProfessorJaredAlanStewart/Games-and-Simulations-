@@ -1,7 +1,7 @@
 // Wheel of Levi offline support. Saves the game and its art on the device the first time it
 // loads over wifi, so it keeps working with no connection. Scoped to Wheel_of_Levi.html only;
 // the other games in this repo are untouched. Bump VERSION when the file list changes.
-const VERSION = 'wheel-of-levi-v1';
+const VERSION = 'wheel-of-levi-v2';
 const FILES = [
   "Wheel_of_Levi.html",
   "wheel-of-levi/manifest.json",
@@ -50,7 +50,34 @@ const FILES = [
   "wheel-of-levi/cards/card-32.jpg",
   "wheel-of-levi/cards/card-33.jpg",
   "wheel-of-levi/cards/card-34.jpg",
-  "wheel-of-levi/cards/card-35.jpg"
+  "wheel-of-levi/cards/card-35.jpg",
+  "wheel-of-levi/cards/card-36.jpg",
+  "wheel-of-levi/cards/card-37.jpg",
+  "wheel-of-levi/cards/card-38.jpg",
+  "wheel-of-levi/cards/card-39.jpg",
+  "wheel-of-levi/cards/card-40.jpg",
+  "wheel-of-levi/cards/card-41.jpg",
+  "wheel-of-levi/cards/card-42.jpg",
+  "wheel-of-levi/cards/card-43.jpg",
+  "wheel-of-levi/cards/card-44.jpg",
+  "wheel-of-levi/cards/card-45.jpg",
+  "wheel-of-levi/cards/card-46.jpg",
+  "wheel-of-levi/cards/card-47.jpg",
+  "wheel-of-levi/cards/card-48.jpg",
+  "wheel-of-levi/cards/card-49.jpg",
+  "wheel-of-levi/cards/card-50.jpg",
+  "wheel-of-levi/cards/card-51.jpg",
+  "wheel-of-levi/cards/card-52.jpg",
+  "wheel-of-levi/cards/card-53.jpg",
+  "wheel-of-levi/cards/card-54.jpg",
+  "wheel-of-levi/cards/card-55.jpg",
+  "wheel-of-levi/cards/card-56.jpg",
+  "wheel-of-levi/cards/card-57.jpg",
+  "wheel-of-levi/cards/card-58.jpg",
+  "wheel-of-levi/cards/card-59.jpg",
+  "wheel-of-levi/cards/card-60.jpg",
+  "wheel-of-levi/cards/card-61.jpg",
+  "wheel-of-levi/cards/card-62.jpg"
 ];
 
 self.addEventListener('install', e => {

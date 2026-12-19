@@ -251,7 +251,10 @@ body.shake{animation:shake .5s;}
   .player-names{margin-bottom:14px;gap:10px;}
   .pc-btn{height:56px;min-width:56px;}
   .avatar-btn{width:50px;height:50px;} .pname-input{padding:9px 14px;}
-  .chip{padding:6px 12px;font-size:.84em;}
+  .chip{padding:4px 10px;font-size:.8em;}
+  #catRow{gap:7px 6px;}
+  .setup-box .row{margin-bottom:11px;}
+  .player-names{margin-bottom:11px;gap:8px;}
   /* game: wheel on the left, board and controls on the right */
   .game-screen.active{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,840px);grid-template-rows:auto auto auto 1fr;justify-content:center;align-content:center;column-gap:40px;min-height:100vh;padding:8px 28px;}
   .game-header{grid-column:1;grid-row:1;padding:0;align-self:center;}
@@ -430,6 +433,8 @@ const CATS = {
   brainrot:{label:"🦈 ITALIAN BRAINROT"}, pokemon:{label:"⚡ POKEMON"}, minecraft:{label:"⛏️ MINECRAFT"},
   fnaf:{label:"🐻 FIVE NIGHTS"}, viral:{label:"📱 CHRONICALLY ONLINE"}, levi:{label:"👑 LEVI'S FAVORITES"},
   toys:{label:"🌀 BEYS, NERF & TRUCKS"}, disney:{label:"🏰 DISNEY MOVIES"},
+  soccer:{label:"⚽ SOCCER"}, avengers:{label:"🛡️ AVENGERS"}, heroes:{label:"🦸 SUPER HEROES"},
+  history:{label:"🏛️ HISTORY"}, science:{label:"🔬 SCIENCE"},
 };
 const puzzles = [
   // ── ITALIAN BRAINROT ──
@@ -581,6 +586,136 @@ const puzzles = [
   {c:"disney",a:"ALADDIN",h:"A magic carpet, a genie, and three wishes"},
   {c:"disney",a:"TREASURE PLANET",h:"A space pirate adventure with solar surfing"},
   {c:"disney",a:"ELEMENTAL",h:"Fire girl and water boy in Element City"},
+  // ── SOCCER ──
+  {c:"soccer",a:"LIONEL MESSI",h:"Argentina's number ten who lifted the World Cup in 2022"},
+  {c:"soccer",a:"CRISTIANO RONALDO",h:"Portugal's number seven with the famous jump-and-spin celebration"},
+  {c:"soccer",a:"SIUUU",h:"What Ronaldo yells when he scores"},
+  {c:"soccer",a:"THE GOAT",h:"Greatest of all time. Messi or Ronaldo?"},
+  {c:"soccer",a:"WORLD CUP",h:"The biggest soccer tournament on Earth, every four years"},
+  {c:"soccer",a:"HAT TRICK",h:"Three goals by one player in one game"},
+  {c:"soccer",a:"BICYCLE KICK",h:"Kicking the ball backward over your own head, in midair"},
+  {c:"soccer",a:"PENALTY KICK",h:"One shooter against the goalkeeper from twelve yards"},
+  {c:"soccer",a:"GOALKEEPER",h:"The only player allowed to use their hands"},
+  {c:"soccer",a:"CORNER KICK",h:"Taken from the corner flag"},
+  {c:"soccer",a:"YELLOW CARD",h:"A warning from the referee"},
+  {c:"soccer",a:"RED CARD",h:"You are out of the game!"},
+  {c:"soccer",a:"OFFSIDE",h:"The trickiest rule in soccer"},
+  {c:"soccer",a:"FREE KICK",h:"Messi loves to curl these over the wall"},
+  {c:"soccer",a:"NUTMEG",h:"Kicking the ball right through a defender's legs"},
+  {c:"soccer",a:"ARGENTINA",h:"Messi's country, in sky blue and white stripes"},
+  {c:"soccer",a:"PORTUGAL",h:"Ronaldo's country"},
+  {c:"soccer",a:"BARCELONA",h:"The Spanish club where Messi became a legend"},
+  {c:"soccer",a:"REAL MADRID",h:"The Spanish club where Ronaldo scored hundreds of goals"},
+  {c:"soccer",a:"GOLAZO",h:"What announcers yell for an amazing goal"},
+  {c:"soccer",a:"PENALTY SHOOTOUT",h:"How a tied knockout game gets decided"},
+  {c:"soccer",a:"GOLDEN BOOT",h:"The prize for a tournament's top scorer"},
+  {c:"soccer",a:"HEADER",h:"Scoring with your forehead"},
+  {c:"soccer",a:"KYLIAN MBAPPE",h:"Super-fast striker from France"},
+  // ── AVENGERS ──
+  {c:"avengers",a:"IRON MAN",h:"Genius in a flying red and gold suit"},
+  {c:"avengers",a:"CAPTAIN AMERICA",h:"Super soldier with a round shield"},
+  {c:"avengers",a:"THOR",h:"God of Thunder"},
+  {c:"avengers",a:"HULK SMASH",h:"What the big green guy says"},
+  {c:"avengers",a:"BLACK WIDOW",h:"Super spy Natasha Romanoff"},
+  {c:"avengers",a:"HAWKEYE",h:"The Avenger who never misses with a bow"},
+  {c:"avengers",a:"BLACK PANTHER",h:"King of Wakanda"},
+  {c:"avengers",a:"WAKANDA FOREVER",h:"Cross your arms and say it"},
+  {c:"avengers",a:"SPIDER MAN",h:"Friendly neighborhood web-slinger"},
+  {c:"avengers",a:"DOCTOR STRANGE",h:"Master of the mystic arts"},
+  {c:"avengers",a:"ANT MAN",h:"He shrinks. He also gets giant."},
+  {c:"avengers",a:"THANOS",h:"The purple villain with the gauntlet"},
+  {c:"avengers",a:"INFINITY STONES",h:"Six of them fit in the gauntlet"},
+  {c:"avengers",a:"AVENGERS ASSEMBLE",h:"Captain America's call to the team"},
+  {c:"avengers",a:"I AM IRON MAN",h:"Tony Stark's most famous line"},
+  {c:"avengers",a:"I AM GROOT",h:"The only thing this tree ever says"},
+  {c:"avengers",a:"ROCKET RACCOON",h:"Small, furry, and loves giant blasters"},
+  {c:"avengers",a:"NICK FURY",h:"The one with the eye patch who built the team"},
+  {c:"avengers",a:"SCARLET WITCH",h:"Wanda, with red chaos magic"},
+  {c:"avengers",a:"CAPTAIN MARVEL",h:"Carol Danvers, glowing with cosmic power"},
+  {c:"avengers",a:"THORS HAMMER",h:"Only the worthy can lift it"},
+  {c:"avengers",a:"LOKI",h:"Thor's trickster brother"},
+  {c:"avengers",a:"STAR LORD",h:"Peter Quill, leader of the Guardians"},
+  {c:"avengers",a:"VIBRANIUM",h:"The metal Cap's shield is made of"},
+  // ── HEROES ──
+  {c:"heroes",a:"BATMAN",h:"The Dark Knight of Gotham"},
+  {c:"heroes",a:"SUPERMAN",h:"Faster than a speeding bullet"},
+  {c:"heroes",a:"WONDER WOMAN",h:"Amazon princess with a golden lasso"},
+  {c:"heroes",a:"THE FLASH",h:"The fastest man alive"},
+  {c:"heroes",a:"AQUAMAN",h:"King of Atlantis who talks to sea creatures"},
+  {c:"heroes",a:"BATMOBILE",h:"The coolest car in Gotham"},
+  {c:"heroes",a:"KRYPTONITE",h:"The glowing green rock that weakens Superman"},
+  {c:"heroes",a:"GOTHAM CITY",h:"Where Batman fights crime"},
+  {c:"heroes",a:"THE JOKER",h:"Batman's grinning enemy"},
+  {c:"heroes",a:"SECRET IDENTITY",h:"Why heroes wear masks"},
+  {c:"heroes",a:"SUPER STRENGTH",h:"The power to lift a bus"},
+  {c:"heroes",a:"SIDEKICK",h:"A hero's trusty partner"},
+  {c:"heroes",a:"WOLVERINE",h:"X-Men hero with metal claws"},
+  {c:"heroes",a:"MILES MORALES",h:"Spider-Man from Brooklyn in the Spider-Verse"},
+  {c:"heroes",a:"SPIDEY SENSE",h:"The tingle that warns of danger"},
+  {c:"heroes",a:"TEEN TITANS GO",h:"Robin, Cyborg, Starfire, Raven and Beast Boy"},
+  {c:"heroes",a:"GREEN LANTERN",h:"His power ring makes anything he imagines"},
+  {c:"heroes",a:"SUPERVILLAIN",h:"The bad guy with the evil plan"},
+  {c:"heroes",a:"INVISIBILITY",h:"The power nobody can see"},
+  {c:"heroes",a:"BATCAVE",h:"Batman's underground hideout"},
+  {c:"heroes",a:"LASSO OF TRUTH",h:"Wonder Woman's rope that makes you honest"},
+  {c:"heroes",a:"X MEN",h:"Professor Xavier's team of mutants"},
+  {c:"heroes",a:"UP UP AND AWAY",h:"What Superman says at takeoff"},
+  {c:"heroes",a:"WITH GREAT POWER",h:"...comes great responsibility"},
+  // ── HISTORY ──
+  {c:"history",a:"GEORGE WASHINGTON",h:"The first President of the United States"},
+  {c:"history",a:"ABRAHAM LINCOLN",h:"The sixteenth President, on the penny"},
+  {c:"history",a:"STATUE OF LIBERTY",h:"A giant gift from France in New York Harbor"},
+  {c:"history",a:"LIBERTY BELL",h:"Famous cracked bell in Philadelphia"},
+  {c:"history",a:"THE WHITE HOUSE",h:"Where the President lives"},
+  {c:"history",a:"MARTIN LUTHER KING",h:"He had a dream"},
+  {c:"history",a:"ROSA PARKS",h:"She refused to give up her seat on the bus"},
+  {c:"history",a:"HARRIET TUBMAN",h:"She led people to freedom on the Underground Railroad"},
+  {c:"history",a:"THE MAYFLOWER",h:"The ship that carried the Pilgrims in 1620"},
+  {c:"history",a:"FOURTH OF JULY",h:"America's birthday"},
+  {c:"history",a:"WE THE PEOPLE",h:"The first three words of the Constitution"},
+  {c:"history",a:"THE CONSTITUTION",h:"The rulebook for the United States government"},
+  {c:"history",a:"FIFTY STATES",h:"How many stars are on the flag"},
+  {c:"history",a:"THIRTEEN COLONIES",h:"What the stripes on the flag stand for"},
+  {c:"history",a:"THE ALAMO",h:"Remember it! A famous old mission in San Antonio"},
+  {c:"history",a:"LONE STAR STATE",h:"The nickname of Texas"},
+  {c:"history",a:"NEIL ARMSTRONG",h:"The first person to walk on the Moon"},
+  {c:"history",a:"WRIGHT BROTHERS",h:"They flew the first airplane"},
+  {c:"history",a:"BENJAMIN FRANKLIN",h:"Founding Father who flew a kite in a storm"},
+  {c:"history",a:"EGYPTIAN PYRAMIDS",h:"Giant stone tombs built for pharaohs"},
+  {c:"history",a:"KNIGHTS AND CASTLES",h:"Armor, moats and drawbridges"},
+  {c:"history",a:"BALD EAGLE",h:"America's national bird"},
+  {c:"history",a:"LEWIS AND CLARK",h:"Explorers who traveled west with help from Sacagawea"},
+  {c:"history",a:"ELECTION DAY",h:"When grown-ups vote"},
+  {c:"history",a:"ARKANSAS",h:"The Natural State, right next door to Texas"},
+  // ── SCIENCE ──
+  {c:"science",a:"SOLAR SYSTEM",h:"The Sun and everything that orbits it"},
+  {c:"science",a:"WATER CYCLE",h:"Evaporation, condensation, precipitation, repeat"},
+  {c:"science",a:"PHOTOSYNTHESIS",h:"How plants make food from sunlight"},
+  {c:"science",a:"GRAVITY",h:"The force that pulls you back down"},
+  {c:"science",a:"VOLCANO",h:"A mountain that erupts lava"},
+  {c:"science",a:"TYRANNOSAURUS REX",h:"King of the dinosaurs"},
+  {c:"science",a:"FOSSILS",h:"Clues about ancient life, found in rock"},
+  {c:"science",a:"FOOD CHAIN",h:"Who eats who in nature"},
+  {c:"science",a:"METAMORPHOSIS",h:"How a caterpillar becomes a butterfly"},
+  {c:"science",a:"SOLID LIQUID GAS",h:"Three states of matter"},
+  {c:"science",a:"MAGNETS",h:"They attract and repel"},
+  {c:"science",a:"MILKY WAY",h:"The galaxy we live in"},
+  {c:"science",a:"BLACK HOLE",h:"Gravity so strong that not even light escapes"},
+  {c:"science",a:"HABITAT",h:"The place where an animal lives"},
+  {c:"science",a:"CARNIVORE",h:"An animal that eats meat"},
+  {c:"science",a:"HERBIVORE",h:"An animal that eats plants"},
+  {c:"science",a:"EVAPORATION",h:"When water turns into vapor"},
+  {c:"science",a:"SKELETON",h:"All two hundred and six of your bones"},
+  {c:"science",a:"FIVE SENSES",h:"Sight, hearing, smell, taste and touch"},
+  {c:"science",a:"LIFE CYCLE",h:"Egg, tadpole, froglet, frog"},
+  {c:"science",a:"TORNADO",h:"A spinning funnel of wind"},
+  {c:"science",a:"EARTHQUAKE",h:"When the ground shakes"},
+  {c:"science",a:"THUNDER AND LIGHTNING",h:"A flash, then a boom"},
+  {c:"science",a:"MICROSCOPE",h:"It makes tiny things look big"},
+  {c:"science",a:"ASTRONAUT",h:"A person who travels to space"},
+  {c:"science",a:"RINGS OF SATURN",h:"Made of ice and rock, circling the sixth planet"},
+  {c:"science",a:"POLLINATION",h:"What bees do for flowers"},
+  {c:"science",a:"RAINFOREST",h:"A hot, wet jungle full of life"},
 ];
 
 /* ═══ COLLECTIBLE CARDS (all original goofballs) ═══ */
@@ -600,6 +735,34 @@ const CARDS = [
   ["Dragono Lasagno Supremo","🐉","🍝","legendary"],["Diamondo Octopizza","🐙","💎","legendary"],
   ["Cosmic Otter Commander","🦦","🪐","legendary"],["Golden Nacho Rex","🦖","🏆","legendary"],
   ["LEVI THE LEVIATHAN","🐲","👑","mythic"],
+  // ── Series 2 (ids 36 and up; art is wheel-of-levi/cards/card-36.jpg onward) ──
+  ["Goalie Gorillini","🦍","🧤","common"],
+  ["Soccer Sharko","🦈","⚽","common"],
+  ["Captain Corgi Cape","🐕","🦸","common"],
+  ["Magnet Magpie","🐦","🧲","common"],
+  ["Liberty Turkey Torch","🦃","🗽","common"],
+  ["Planet Piggo","🐷","🪐","common"],
+  ["Referee Walrus","🦭","🟨","common"],
+  ["Tornado Tortoise","🐢","🌪️","common"],
+  ["Bubble Beaker Bunny","🐰","🧪","common"],
+  ["Knight Kangaroo","🦘","🛡️","rare"],
+  ["Viking Oxo","🐃","⛵","rare"],
+  ["Bicycle Kick Kitty","🐱","⚽","rare"],
+  ["Masked Mantis Hero","🦗","🎭","rare"],
+  ["Microscope Mouse","🐭","🔬","rare"],
+  ["Astro Axolotl","🦎","🚀","rare"],
+  ["Mummy Monkey","🐒","🧻","rare"],
+  ["Lightning Leopard Striker","🐆","⚡","epic"],
+  ["Shield Rhino Guardian","🦏","🛡️","epic"],
+  ["Volcano Triceratops","🦕","🌋","epic"],
+  ["Gladiator Goose","🦢","⚔️","epic"],
+  ["Supernova Pufferfish","🐡","💥","epic"],
+  ["Mega Magnet Mammoth","🦣","🧲","epic"],
+  ["Golden Boot Griffin","🦅","🥇","legendary"],
+  ["King Tut Tiger","🐯","👑","legendary"],
+  ["Captain Comet Lion","🦁","☄️","legendary"],
+  ["Atomic Elephanto","🐘","⚛️","legendary"],
+  ["LEVI THE G.O.A.T.","🐐","🏆","mythic"],
 ].map((c,i)=>({id:i,name:c[0],e1:c[1],e2:c[2],r:c[3]}));
 const RAR = {common:{w:55,aura:[100,900]},rare:{w:28,aura:[1000,2900]},epic:{w:12,aura:[3000,6000]},legendary:{w:4.5,aura:[7000,9000]},mythic:{w:.5,aura:[9999,9999]}};
 const RANKS = [[0,"NOOB"],[5000,"ROOKIE"],[20000,"PRO"],[50000,"SIGMA"],[100000,"GOAT"],[250000,"MYTHIC LEGEND"]];
@@ -1047,7 +1210,8 @@ function renderVault(){
     if(n)ce.onclick=()=>openLightbox(c.id);
     g.appendChild(ce);
   });
-  show('vaultCount',`${vaultWho?vaultWho+': ':''}${have} of ${CARDS.length} collected`+(vaultWho?'':`, rank ${rankFor(vault.lifetime)}`));
+  const shinies=CARDS.filter(c=>pulls(c,vaultWho)&&vault.cards[c.id].shiny).length;
+  show('vaultCount',`${vaultWho?vaultWho+': ':''}${have} of ${CARDS.length} collected, ✨ ${shinies} shiny`+(vaultWho?'':`, rank ${rankFor(vault.lifetime)}`));
 }
 
 /* ═══ LIGHTBOX ═══ */
@@ -1144,7 +1308,7 @@ initSetup(); buildWheelImage(); drawWheel();
 /* ═══ OFFLINE ═══ Saves the game on this device so it plays with no connection (see wheel-of-levi-sw.js). */
 async function checkOffline(){
   try{
-    const need=['wheel-of-levi/cards/card-35.jpg','wheel-of-levi/scare-owl.jpg','wheel-of-levi/fonts/unbounded-latin-900-normal.woff2'];
+    const need=['wheel-of-levi/cards/card-62.jpg','wheel-of-levi/scare-owl.jpg','wheel-of-levi/fonts/unbounded-latin-900-normal.woff2'];
     const got=await Promise.all(need.map(u=>caches.match(new URL(u,location.href).href)));
     if(got.every(Boolean)){show('offlineLine','✓ Saved on this device. Plays with no internet.'); return true;}
   }catch(e){}
