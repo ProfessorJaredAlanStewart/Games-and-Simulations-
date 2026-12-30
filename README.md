@@ -36,6 +36,7 @@ Illustrated short stories about a retired Government professor and his messenger
 - [Two Judges for the Price of One](https://jaredalanstewart.com/Games-and-Simulations-/two-judges.html): a pigeon runs for justice of the peace. Ballot access, local courts, campaign finance.
 - [The Flying Quorum](https://jaredalanstewart.com/Games-and-Simulations-/flying-quorum.html): a city council votes in secret by messenger pigeon. Open meetings, walking quorums, public information requests.
 - [Standing Room Only](https://jaredalanstewart.com/Games-and-Simulations-/standing-room-only.html): a Texas Senate filibuster over picnic tables. Senate rules, points of order, quorum.
+- [Postage Due](https://jaredalanstewart.com/Games-and-Simulations-/postage-due.html): a postal inspector investigates the flock. The mail monopoly, the mailbox rule, universal service.
 
 ### 📝 Study & Review Tools
 Generators and games for reviewing key concepts before exams or as in-class activities.
