@@ -34,6 +34,7 @@ Role-playing activities where students experience legislative, campaign and loca
 Illustrated short stories about a retired Government professor and his messenger pigeons. The people and pigeons are made up; the rules they run into are real.
 
 - [Two Judges for the Price of One](https://jaredalanstewart.com/Games-and-Simulations-/two-judges.html): a pigeon runs for justice of the peace. Ballot access, local courts, campaign finance.
+- [The Flying Quorum](https://jaredalanstewart.com/Games-and-Simulations-/flying-quorum.html): a city council votes in secret by messenger pigeon. Open meetings, walking quorums, public information requests.
 - [Standing Room Only](https://jaredalanstewart.com/Games-and-Simulations-/standing-room-only.html): a Texas Senate filibuster over picnic tables. Senate rules, points of order, quorum.
 
 ### 📝 Study & Review Tools
