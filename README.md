@@ -30,6 +30,12 @@ Role-playing activities where students experience legislative, campaign and loca
 - [Texas City Manager — City Planning Simulation](https://jaredalanstewart.com/Games-and-Simulations-/Texas%20City%20Manager%20-%20City%20Planning%20Simulation.html) — run one of ten fictional Texas cities for 15 budget years: set the tax rate under the 3.5% voter-approval limit, fund departments, put bonds to voters, build water, sewer and roads ahead of growth, ride out region-specific disasters, weigh a data center deal, and keep both residents and the business community happy enough that the council keeps you. Opens with a required six-question briefing (Tiebout, Peterson, Logan and Molotch, Stone, Svara, Texas law); the mentor Ol' Stew and his pigeons give hints; key terms show definitions on hover. Single HTML file, no server; progress saves in the browser.
 - [Win the Nomination](https://jaredalanstewart.com/Games-and-Simulations-/Presidential%20Primary%20Game.html) — run for a party's presidential nomination: the invisible primary, early states, Super Tuesday, delegate rules, and a possible contested convention, with a required briefing, guided tour, and mentor.
 
+### 📖 Ol' Stew Stories
+Illustrated short stories about a retired Government professor and his messenger pigeons. The people and pigeons are made up; the rules they run into are real.
+
+- [Two Judges for the Price of One](https://jaredalanstewart.com/Games-and-Simulations-/two-judges.html): a pigeon runs for justice of the peace. Ballot access, local courts, campaign finance.
+- [Standing Room Only](https://jaredalanstewart.com/Games-and-Simulations-/standing-room-only.html): a Texas Senate filibuster over picnic tables. Senate rules, points of order, quorum.
+
 ### 📝 Study & Review Tools
 Generators and games for reviewing key concepts before exams or as in-class activities.
 
